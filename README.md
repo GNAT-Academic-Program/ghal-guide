@@ -674,9 +674,9 @@ openocd -f board/stm32f746g-disco.cfg \
 
 ### What the runtime is
 
-A C program on a bare microcontroller still needs code you did not write: the vector table, the reset handler that copies `.data` and zeroes `.bss`, `SystemInit` for the PLL, and whatever libc you link. In Ada that bundle is the **runtime**, and it also implements language features that need support at run time, such as `delay` and tasking. GNAT ships several profiles per chip. `light` has no tasking, heap or exception propagation. `light-tasking`, used here, adds a restricted tasking model. `light_tasking_stm32g4xx` is that profile built for the STM32G4 family, selected in the board manifest like any other crate.
+A C program on a bare microcontroller still needs code you did not write: the vector table, the reset handler that copies `.data` and zeroes `.bss`, `SystemInit` for the PLL, and whatever libc you link. In Ada that bundle is the **runtime**, and it also implements language features that need support at run time, such as `delay` and tasking. GNAT ships several profiles per chip. `light` has no tasking, heap or exception propagation. `light-tasking`, used here, adds the **Ravenscar profile**: a restricted tasking model defined in the Ada standard itself, in Annex D, not by GNAT or by this project. Tasks are static, never terminate, and synchronize through protected objects with ceiling locking, which makes schedulability analysis tractable. It is the profile used in certified avionics and space software, where the runtime has to be small enough to be reviewed line by line. `light_tasking_stm32g4xx` is that profile built for the STM32G4 family, selected in the board manifest like any other crate.
 
-So `delay 0.5` is a runtime service timed by SysTick, and the runtime, not the board, programs the system clock before your first line runs.
+So `delay 0.5` is a standard language feature served by a standard profile, timed by SysTick. And the runtime, not the board, programs the system clock before your first line runs.
 
 ### Following one clock
 
