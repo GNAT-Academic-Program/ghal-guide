@@ -10,7 +10,7 @@ Keep each complete monitor program in README.md identical to its tour/src/ sourc
 
 ## Checks
 
-Use Alire. In tour/pc run each program listed by `alr run --list` and check the failure cases in tour/README.md. In demo run `alr run`. In tour/nucleo run `alr build` and `alr build --release`. Inspect the image with `alr exec -- arm-eabi-objdump -d bin/blink`. Record compiler, runtime and optimization settings alongside any measured values.
+Use Alire. In tour/pc run each program listed by `alr run --list` and check the failure cases in tour/README.md. In demo run `alr run`. In tour/nucleo run `alr build` and `alr build --release`. Inspect the image with `alr exec -- arm-eabi-objdump -d bin/blink`. Record compiler, runtime and optimization settings alongside any measured values. The listings in demo/assembly come from `arm-eabi-gcc -S` of the Alire toolchain, gnat_arm_elf 16.1.0, with the Nucleo project's compiler flags at -O0, -Os and -O2 on gpio.ads, and at -Os on instances.ads. Regenerate them when the toolchain or those sources change.
 
 The guide's audience is a student or developer who knows C, Java, C# or Python and no Ada. Gloss every Ada construct at first use and keep the glossary table in step with the tour. Keep the Known issues section honest and current; move an item out when it is fixed upstream.
 

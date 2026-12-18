@@ -536,7 +536,7 @@ The public entry point branches straight to the MCU procedure. The forwarding la
 
 ### Optimization level
 
-Compiling the [G431 GPIO instance](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/gpio/gpio.ads) alone with Debian GNAT 14.2 for Cortex-M4 gives the same picture for all five GPIO entry points.
+Compiling the [G431 GPIO instance](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/gpio/gpio.ads) on its own, with the same toolchain and flags as the Nucleo build, gives the same picture at every optimization level for all five GPIO entry points.
 
 | Optimization | Public `Gpio.Set` | Intermediate `Data.Set` |
 | --- | --- | --- |

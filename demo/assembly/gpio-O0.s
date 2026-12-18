@@ -1,31 +1,29 @@
 	.cpu cortex-m4
 	.arch armv7e-m
-	.fpu softvfp
+	.fpu fpv4-sp-d16
+	.eabi_attribute 27, 1
+	.eabi_attribute 28, 1
 	.eabi_attribute 20, 1
 	.eabi_attribute 21, 1
 	.eabi_attribute 23, 3
 	.eabi_attribute 24, 1
 	.eabi_attribute 25, 1
-	.eabi_attribute 26, 2
+	.eabi_attribute 26, 1
 	.eabi_attribute 30, 6
 	.eabi_attribute 34, 1
 	.file	"gpio.ads"
 	.text
+	.section	.text.gpio__control__configureX,"ax",%progbits
 	.align	2
 	.syntax unified
 	.thumb
 	.thumb_func
 	.type	gpio__control__configureX, %function
 gpio__control__configureX:
-	.fnstart
-.LFB2:
 	@ args = 0, pretend = 0, frame = 184
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r4, r5, r7, r8, r9, r10, fp, lr}
-	.save {r4, r5, r7, r8, r9, r10, fp, lr}
-	.pad #184
 	sub	sp, sp, #184
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #180]
 	str	r1, [r7, #176]
@@ -69,27 +67,25 @@ gpio__control__configureX:
 	ldrd	r4, [r7, #168]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #160]
 	adc	r3, r3, #0
 	str	r3, [r7, #164]
-	ldrd	r3, [r7, #160]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #152]
-	mov	r3, r4
+	ldrd	r1, [r7, #160]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #152]
+	mov	r3, r2
 	str	r3, [r7, #156]
-	ldrd	r3, [r7, #152]
-	mov	r2, r3
-	subs	r2, r2, #32
-	str	r2, [r7, #40]
-	mov	r3, r4
+	ldrd	r1, [r7, #152]
+	mov	r3, r1
+	subs	r3, r3, #32
+	str	r3, [r7, #40]
+	mov	r3, r2
 	adc	r3, r3, #-1
 	str	r3, [r7, #44]
 	ldr	r3, [r7, #176]
@@ -110,21 +106,19 @@ gpio__control__configureX:
 	ldrd	r4, [r7, #144]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #136]
 	adc	r3, r3, #0
 	str	r3, [r7, #140]
-	ldrd	r3, [r7, #136]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #32]
-	mov	r3, r4
+	ldrd	r1, [r7, #136]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #32]
+	mov	r3, r2
 	str	r3, [r7, #36]
 	ldr	r3, [r7, #176]
 	ldrb	r3, [r3]	@ zero_extendqisi2
@@ -144,21 +138,19 @@ gpio__control__configureX:
 	ldrd	r4, [r7, #128]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #120]
 	adc	r3, r3, #0
 	str	r3, [r7, #124]
-	ldrd	r3, [r7, #120]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #24]
-	mov	r3, r4
+	ldrd	r1, [r7, #120]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #24]
+	mov	r3, r2
 	str	r3, [r7, #28]
 	ldr	r3, [r7, #176]
 	ldrb	r3, [r3]	@ zero_extendqisi2
@@ -178,27 +170,25 @@ gpio__control__configureX:
 	ldrd	r4, [r7, #112]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #104]
 	adc	r3, r3, #0
 	str	r3, [r7, #108]
-	ldrd	r3, [r7, #104]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #96]
-	mov	r3, r4
+	ldrd	r1, [r7, #104]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #96]
+	mov	r3, r2
 	str	r3, [r7, #100]
-	ldrd	r3, [r7, #96]
-	mov	r2, r3
-	subs	r2, r2, #32
-	str	r2, [r7, #16]
-	mov	r3, r4
+	ldrd	r1, [r7, #96]
+	mov	r3, r1
+	subs	r3, r3, #32
+	str	r3, [r7, #16]
+	mov	r3, r2
 	adc	r3, r3, #-1
 	str	r3, [r7, #20]
 	ldr	r3, [r7, #176]
@@ -219,27 +209,25 @@ gpio__control__configureX:
 	ldrd	r4, [r7, #88]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #80]
 	adc	r3, r3, #0
 	str	r3, [r7, #84]
-	ldrd	r3, [r7, #80]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #72]
-	mov	r3, r4
+	ldrd	r1, [r7, #80]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #72]
+	mov	r3, r2
 	str	r3, [r7, #76]
-	ldrd	r3, [r7, #72]
-	mov	r2, r3
-	subs	r2, r2, #32
-	str	r2, [r7, #8]
-	mov	r3, r4
+	ldrd	r1, [r7, #72]
+	mov	r3, r1
+	subs	r3, r3, #32
+	str	r3, [r7, #8]
+	mov	r3, r2
 	adc	r3, r3, #-1
 	str	r3, [r7, #12]
 	ldr	r3, [r7, #176]
@@ -260,21 +248,19 @@ gpio__control__configureX:
 	ldrd	r4, [r7, #64]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #56]
 	adc	r3, r3, #0
 	str	r3, [r7, #60]
-	ldrd	r3, [r7, #56]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7]
-	mov	r3, r4
+	ldrd	r1, [r7, #56]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7]
+	mov	r3, r2
 	str	r3, [r7, #4]
 	ldr	r3, [r7, #176]
 	ldrb	r3, [r3]	@ zero_extendqisi2
@@ -288,23 +274,18 @@ gpio__control__configureX:
 	mov	sp, r7
 	@ sp needed
 	pop	{r4, r5, r7, r8, r9, r10, fp, pc}
-	.fnend
 	.size	gpio__control__configureX, .-gpio__control__configureX
+	.section	.text.gpio__data__setX,"ax",%progbits
 	.align	2
 	.syntax unified
 	.thumb
 	.thumb_func
 	.type	gpio__data__setX, %function
 gpio__data__setX:
-	.fnstart
-.LFB3:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r7, lr}
-	.save {r7, lr}
-	.pad #8
 	sub	sp, sp, #8
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #4]
 	ldr	r0, [r7, #4]
@@ -314,23 +295,18 @@ gpio__data__setX:
 	mov	sp, r7
 	@ sp needed
 	pop	{r7, pc}
-	.fnend
 	.size	gpio__data__setX, .-gpio__data__setX
+	.section	.text.gpio__data__clrX,"ax",%progbits
 	.align	2
 	.syntax unified
 	.thumb
 	.thumb_func
 	.type	gpio__data__clrX, %function
 gpio__data__clrX:
-	.fnstart
-.LFB4:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r7, lr}
-	.save {r7, lr}
-	.pad #8
 	sub	sp, sp, #8
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #4]
 	ldr	r0, [r7, #4]
@@ -340,23 +316,18 @@ gpio__data__clrX:
 	mov	sp, r7
 	@ sp needed
 	pop	{r7, pc}
-	.fnend
 	.size	gpio__data__clrX, .-gpio__data__clrX
+	.section	.text.gpio__data__toggleX,"ax",%progbits
 	.align	2
 	.syntax unified
 	.thumb
 	.thumb_func
 	.type	gpio__data__toggleX, %function
 gpio__data__toggleX:
-	.fnstart
-.LFB5:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r7, lr}
-	.save {r7, lr}
-	.pad #8
 	sub	sp, sp, #8
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #4]
 	ldr	r0, [r7, #4]
@@ -366,23 +337,18 @@ gpio__data__toggleX:
 	mov	sp, r7
 	@ sp needed
 	pop	{r7, pc}
-	.fnend
 	.size	gpio__data__toggleX, .-gpio__data__toggleX
+	.section	.text.gpio__data__readX,"ax",%progbits
 	.align	2
 	.syntax unified
 	.thumb
 	.thumb_func
 	.type	gpio__data__readX, %function
 gpio__data__readX:
-	.fnstart
-.LFB6:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r7, lr}
-	.save {r7, lr}
-	.pad #8
 	sub	sp, sp, #8
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #4]
 	ldr	r0, [r7, #4]
@@ -393,8 +359,8 @@ gpio__data__readX:
 	mov	sp, r7
 	@ sp needed
 	pop	{r7, pc}
-	.fnend
 	.size	gpio__data__readX, .-gpio__data__readX
+	.section	.text.gpio__configure,"ax",%progbits
 	.align	2
 	.global	gpio__configure
 	.syntax unified
@@ -402,15 +368,10 @@ gpio__data__readX:
 	.thumb_func
 	.type	gpio__configure, %function
 gpio__configure:
-	.fnstart
-.LFB7:
 	@ args = 0, pretend = 0, frame = 184
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r4, r5, r7, r8, r9, r10, fp, lr}
-	.save {r4, r5, r7, r8, r9, r10, fp, lr}
-	.pad #184
 	sub	sp, sp, #184
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #180]
 	str	r1, [r7, #176]
@@ -454,27 +415,25 @@ gpio__configure:
 	ldrd	r4, [r7, #168]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #160]
 	adc	r3, r3, #0
 	str	r3, [r7, #164]
-	ldrd	r3, [r7, #160]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #152]
-	mov	r3, r4
+	ldrd	r1, [r7, #160]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #152]
+	mov	r3, r2
 	str	r3, [r7, #156]
-	ldrd	r3, [r7, #152]
-	mov	r2, r3
-	subs	r2, r2, #32
-	str	r2, [r7, #40]
-	mov	r3, r4
+	ldrd	r1, [r7, #152]
+	mov	r3, r1
+	subs	r3, r3, #32
+	str	r3, [r7, #40]
+	mov	r3, r2
 	adc	r3, r3, #-1
 	str	r3, [r7, #44]
 	ldr	r3, [r7, #176]
@@ -495,21 +454,19 @@ gpio__configure:
 	ldrd	r4, [r7, #144]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #136]
 	adc	r3, r3, #0
 	str	r3, [r7, #140]
-	ldrd	r3, [r7, #136]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #32]
-	mov	r3, r4
+	ldrd	r1, [r7, #136]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #32]
+	mov	r3, r2
 	str	r3, [r7, #36]
 	ldr	r3, [r7, #176]
 	ldrb	r3, [r3]	@ zero_extendqisi2
@@ -529,21 +486,19 @@ gpio__configure:
 	ldrd	r4, [r7, #128]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #120]
 	adc	r3, r3, #0
 	str	r3, [r7, #124]
-	ldrd	r3, [r7, #120]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #24]
-	mov	r3, r4
+	ldrd	r1, [r7, #120]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #24]
+	mov	r3, r2
 	str	r3, [r7, #28]
 	ldr	r3, [r7, #176]
 	ldrb	r3, [r3]	@ zero_extendqisi2
@@ -563,27 +518,25 @@ gpio__configure:
 	ldrd	r4, [r7, #112]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #104]
 	adc	r3, r3, #0
 	str	r3, [r7, #108]
-	ldrd	r3, [r7, #104]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #96]
-	mov	r3, r4
+	ldrd	r1, [r7, #104]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #96]
+	mov	r3, r2
 	str	r3, [r7, #100]
-	ldrd	r3, [r7, #96]
-	mov	r2, r3
-	subs	r2, r2, #32
-	str	r2, [r7, #16]
-	mov	r3, r4
+	ldrd	r1, [r7, #96]
+	mov	r3, r1
+	subs	r3, r3, #32
+	str	r3, [r7, #16]
+	mov	r3, r2
 	adc	r3, r3, #-1
 	str	r3, [r7, #20]
 	ldr	r3, [r7, #176]
@@ -604,27 +557,25 @@ gpio__configure:
 	ldrd	r4, [r7, #88]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #80]
 	adc	r3, r3, #0
 	str	r3, [r7, #84]
-	ldrd	r3, [r7, #80]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7, #72]
-	mov	r3, r4
+	ldrd	r1, [r7, #80]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7, #72]
+	mov	r3, r2
 	str	r3, [r7, #76]
-	ldrd	r3, [r7, #72]
-	mov	r2, r3
-	subs	r2, r2, #32
-	str	r2, [r7, #8]
-	mov	r3, r4
+	ldrd	r1, [r7, #72]
+	mov	r3, r1
+	subs	r3, r3, #32
+	str	r3, [r7, #8]
+	mov	r3, r2
 	adc	r3, r3, #-1
 	str	r3, [r7, #12]
 	ldr	r3, [r7, #176]
@@ -645,21 +596,19 @@ gpio__configure:
 	ldrd	r4, [r7, #64]
 	mov	r1, r5
 	lsls	r3, r1, #3
-	mov	r0, r4
-	mov	r1, r5
-	mov	r4, r0
-	orr	r3, r3, r4, lsr #29
-	mov	r1, r0
+	mov	r1, r4
+	orr	r3, r3, r1, lsr #29
+	mov	r1, r4
 	lsls	r2, r1, #3
 	adds	r1, r2, #31
 	str	r1, [r7, #56]
 	adc	r3, r3, #0
 	str	r3, [r7, #60]
-	ldrd	r3, [r7, #56]
-	mov	r2, r3
-	bic	r2, r2, #31
-	str	r2, [r7]
-	mov	r3, r4
+	ldrd	r1, [r7, #56]
+	mov	r3, r1
+	bic	r3, r3, #31
+	str	r3, [r7]
+	mov	r3, r2
 	str	r3, [r7, #4]
 	ldr	r3, [r7, #176]
 	ldrb	r3, [r3]	@ zero_extendqisi2
@@ -673,8 +622,8 @@ gpio__configure:
 	mov	sp, r7
 	@ sp needed
 	pop	{r4, r5, r7, r8, r9, r10, fp, pc}
-	.fnend
 	.size	gpio__configure, .-gpio__configure
+	.section	.text.gpio__set,"ax",%progbits
 	.align	2
 	.global	gpio__set
 	.syntax unified
@@ -682,15 +631,10 @@ gpio__configure:
 	.thumb_func
 	.type	gpio__set, %function
 gpio__set:
-	.fnstart
-.LFB8:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r7, lr}
-	.save {r7, lr}
-	.pad #8
 	sub	sp, sp, #8
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #4]
 	ldr	r0, [r7, #4]
@@ -700,8 +644,8 @@ gpio__set:
 	mov	sp, r7
 	@ sp needed
 	pop	{r7, pc}
-	.fnend
 	.size	gpio__set, .-gpio__set
+	.section	.text.gpio__clr,"ax",%progbits
 	.align	2
 	.global	gpio__clr
 	.syntax unified
@@ -709,15 +653,10 @@ gpio__set:
 	.thumb_func
 	.type	gpio__clr, %function
 gpio__clr:
-	.fnstart
-.LFB9:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r7, lr}
-	.save {r7, lr}
-	.pad #8
 	sub	sp, sp, #8
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #4]
 	ldr	r0, [r7, #4]
@@ -727,8 +666,8 @@ gpio__clr:
 	mov	sp, r7
 	@ sp needed
 	pop	{r7, pc}
-	.fnend
 	.size	gpio__clr, .-gpio__clr
+	.section	.text.gpio__toggle,"ax",%progbits
 	.align	2
 	.global	gpio__toggle
 	.syntax unified
@@ -736,15 +675,10 @@ gpio__clr:
 	.thumb_func
 	.type	gpio__toggle, %function
 gpio__toggle:
-	.fnstart
-.LFB10:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r7, lr}
-	.save {r7, lr}
-	.pad #8
 	sub	sp, sp, #8
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #4]
 	ldr	r0, [r7, #4]
@@ -754,8 +688,8 @@ gpio__toggle:
 	mov	sp, r7
 	@ sp needed
 	pop	{r7, pc}
-	.fnend
 	.size	gpio__toggle, .-gpio__toggle
+	.section	.text.gpio__read,"ax",%progbits
 	.align	2
 	.global	gpio__read
 	.syntax unified
@@ -763,15 +697,10 @@ gpio__toggle:
 	.thumb_func
 	.type	gpio__read, %function
 gpio__read:
-	.fnstart
-.LFB11:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r7, lr}
-	.save {r7, lr}
-	.pad #8
 	sub	sp, sp, #8
-	.setfp r7, sp, #0
 	add	r7, sp, #0
 	str	r0, [r7, #4]
 	ldr	r0, [r7, #4]
@@ -782,24 +711,21 @@ gpio__read:
 	mov	sp, r7
 	@ sp needed
 	pop	{r7, pc}
-	.fnend
 	.size	gpio__read, .-gpio__read
 	.global	gpio_E
-	.data
+	.section	.data.gpio_E,"aw"
 	.align	1
 	.type	gpio_E, %object
 	.size	gpio_E, 2
 gpio_E:
 	.space	2
-	.text
+	.section	.text._GLOBAL__SZ29_gpio,"ax",%progbits
 	.align	2
 	.syntax unified
 	.thumb
 	.thumb_func
 	.type	_GLOBAL__SZ29_gpio, %function
 _GLOBAL__SZ29_gpio:
-	.fnstart
-.LFB41:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	@ link register save eliminated.
@@ -823,17 +749,14 @@ _GLOBAL__SZ29_gpio:
 	@ sp needed
 	pop	{r4, r7}
 	bx	lr
-	.cantunwind
-	.fnend
 	.size	_GLOBAL__SZ29_gpio, .-_GLOBAL__SZ29_gpio
+	.section	.text._GLOBAL__SZ31_gpio,"ax",%progbits
 	.align	2
 	.syntax unified
 	.thumb
 	.thumb_func
 	.type	_GLOBAL__SZ31_gpio, %function
 _GLOBAL__SZ31_gpio:
-	.fnstart
-.LFB43:
 	@ args = 0, pretend = 0, frame = 8
 	@ frame_needed = 1, uses_anonymous_args = 0
 	push	{r4, r7, lr}
@@ -856,18 +779,15 @@ _GLOBAL__SZ31_gpio:
 	bic	r3, r3, #3
 	adds	r3, r3, #3
 	bic	r3, r3, #3
-	b	.L29
+	b	.L28
 .L27:
 	movs	r3, #0
-.L29:
+.L28:
 	mov	r4, r3
 	mov	r0, r4
 	adds	r7, r7, #12
 	mov	sp, r7
 	@ sp needed
 	pop	{r4, r7, pc}
-	.cantunwind
-	.fnend
 	.size	_GLOBAL__SZ31_gpio, .-_GLOBAL__SZ31_gpio
-	.ident	"GCC: (Debian 14.2.0-19) 14.2.0"
-	.section	.note.GNU-stack,"",%progbits
+	.ident	"GCC: (GNAT-FSF-builds) 16.1.0"
