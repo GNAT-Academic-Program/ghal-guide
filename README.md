@@ -477,10 +477,10 @@ The build puts one image per step in `bin/`. Flash the first one. This replaces 
 openocd -f board/st_nucleo_g4.cfg -c "program bin/blink verify reset exit"
 ```
 
-Look for a one-second blink cycle. Repeat with `bin/console`. Its `tick` lines leave the G431 on USART2, a serial port. The ST-LINK chip forwards them over the USB cable, and your PC sees a serial device: `/dev/ttyACM0` on Linux, `/dev/cu.usbmodem*` on macOS. Open it with any serial terminal.
+Look for a one-second blink cycle. Repeat with `bin/console`. Its `tick` lines leave the G431 on USART2, a serial port. The ST-LINK chip forwards them over the USB cable, and your PC sees a serial device: `/dev/ttyACM0` on Linux, `/dev/cu.usbmodem*` on macOS. Open it with `screen`, which is on most systems, or any other serial terminal.
 
 ```bash
-picocom -b 115200 /dev/ttyACM0
+screen /dev/ttyACM0 115200
 ```
 
 115200 is the speed in bits per second, matching what `Board_Log` configured. The other settings, 8 data bits, no parity, one stop bit, are every terminal’s defaults. Expect two `tick` lines per second.
