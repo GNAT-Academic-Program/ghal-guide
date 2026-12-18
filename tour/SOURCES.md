@@ -1,6 +1,16 @@
 # Included GHAL sources
 
-These snapshots include the upstream Ada sources, Alire manifests and GPR files. Nested pins were removed from the bundled dependency manifests and centralized in the application manifests. The Ada source files are unchanged. The table links to the exact revisions. The application uses local Alire pins so the first build needs no sibling checkouts.
+These snapshots include the upstream Ada sources, Alire manifests and GPR files. Nested pins were removed from the bundled dependency manifests and centralized in the application manifests. The Ada sources carry the local patches listed below; everything else is unchanged. The table links to the exact upstream revisions. The application uses local Alire pins so the first build needs no sibling checkouts.
+
+Local patches, pending upstream:
+
+- `i2c_generic`, `machine_types`: GNATprove removed from `[[depends-on]]`.
+- `nucleo_g431kb/src/board.ads`: I²C pin comment corrected to I2C2 on PA8/PA9.
+- `nucleo_g431kb/src/instances.ads`: passes `Clock_Tree.Select_I2C2_HSI16`.
+- `stm32g431/src/i2c/stm32g431_i2c.ads|adb`: new `RCC_Select_HSI16` formal replaces the hard-coded `I2C1SEL` write.
+- `stm32g431/src/clock_tree.ads|adb`: `Select_I2C1_HSI16`, `Select_I2C2_HSI16`, `Select_I2C3_HSI16`.
+- `debug_generic/src/debug_generic.adb`: `Hex` prints whole bytes without leading zero bytes.
+- `device/bmp390.ads`: type `Mode` renamed `Power_Mode`; field `Modee` renamed `Mode`.
 
 | Crate or source | Repository and revision | License |
 | --- | --- | --- |

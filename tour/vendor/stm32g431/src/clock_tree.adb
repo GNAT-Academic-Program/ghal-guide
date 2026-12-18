@@ -353,4 +353,19 @@ package body Clock_Tree is
       RCC.RCC_Periph.APB1RSTR1.I2C3 := 0;
    end Reset_I2C3;
 
+   procedure Select_I2C1_HSI16 is
+   begin
+      RCC.RCC_Periph.CCIPR1.I2C1SEL := 2;
+   end Select_I2C1_HSI16;
+
+   procedure Select_I2C2_HSI16 is
+   begin
+      RCC.RCC_Periph.CCIPR1.I2C2SEL := 2;
+   end Select_I2C2_HSI16;
+
+   procedure Select_I2C3_HSI16 is
+   begin
+      RCC.RCC_Periph.CCIPR1.I2C3SEL := 2;
+   end Select_I2C3_HSI16;
+
 end Clock_Tree;

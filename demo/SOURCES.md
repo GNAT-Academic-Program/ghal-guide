@@ -1,6 +1,11 @@
 # Included GHAL sources
 
-These snapshots include the upstream Ada sources, Alire manifests and GPR files. Nested pins were removed from the bundled dependency manifests and centralized in the application manifests. The Ada source files are unchanged. The table links to the exact revisions. The application uses local Alire pins so the first build needs no sibling checkouts.
+These snapshots include the upstream Ada sources, Alire manifests and GPR files. Nested pins were removed from the bundled dependency manifests and centralized in the application manifests. The Ada sources carry the local patches listed below; everything else is unchanged. The table links to the exact upstream revisions. The application uses local Alire pins so the first build needs no sibling checkouts.
+
+Local patches, pending upstream:
+
+- `i2c_generic`, `machine_types`: GNATprove removed from `[[depends-on]]`.
+- `device/bmp390.ads`: type `Mode` renamed `Power_Mode`; field `Modee` renamed `Mode`.
 
 | Crate or source | Repository and revision | License |
 | --- | --- | --- |

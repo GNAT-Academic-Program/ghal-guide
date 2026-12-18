@@ -8,7 +8,7 @@ procedure Check_Id is
    use type BMP.Chip_Id;
 begin
    Board.Initialize;
-   BMP.Open (Sensor, 16#77#, (Temp_En => 1, Modee => BMP.Normal, others => <>));
+   BMP.Open (Sensor, 16#77#, (Temp_En => 1, Mode => BMP.Normal, others => <>));
    Id := BMP.Read_Chip_Id (Sensor);
    Board.Check_Complete;
    pragma Assert (Id = 16#60#);

@@ -19,7 +19,7 @@ package Board is
    --  CS lines are software-managed GPIO; see Spi_1_Cs below.
    package Spi_1 renames Instances.Spi_1;
 
-   --  I2C1: SCL=PB6 (AF4), SDA=PB7 (AF4)
+   --  I2C2: SDA=PA8 (AF4), SCL=PA9 (AF4)
    package I2C_1 renames Instances.I2C_1;
 
    --  -------------------------------------------------------------------

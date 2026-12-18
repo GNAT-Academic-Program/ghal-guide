@@ -9,5 +9,6 @@ licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
 website = ""
 tags = []
 
-[[depends-on]]
-gnatprove = "^15.1.0"
+# GNATprove is a proof tool, not a build dependency. To run the SPARK
+# analysis locally: alr install gnatprove, then
+#   alr exec -- gnatprove -P machine_types.gpr

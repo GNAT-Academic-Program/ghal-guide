@@ -49,4 +49,9 @@ package Clock_Tree is
    procedure Reset_I2C2;
    procedure Reset_I2C3;
 
+   --  Kernel clock selection: route HSI16 to one I2C controller (CCIPR1.I2CxSEL = 2).
+   procedure Select_I2C1_HSI16;
+   procedure Select_I2C2_HSI16;
+   procedure Select_I2C3_HSI16;
+
 end Clock_Tree;

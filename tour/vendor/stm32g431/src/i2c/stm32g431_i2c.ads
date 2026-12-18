@@ -14,6 +14,9 @@ generic
    with function  Get_Clock return Natural;
    with procedure RCC_Enable;
    with procedure RCC_Reset;
+   with procedure RCC_Select_HSI16;
+   --  Selects HSI16 as this controller's kernel clock. The TIMINGR values
+   --  below assume a 16 MHz kernel clock.
 package STM32G431_I2C is
 
    --  Control-plane hooks

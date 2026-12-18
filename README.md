@@ -76,7 +76,7 @@ cd tour/pc
 alr run blink
 ```
 
-Accept Alire’s offer to set up the native toolchain. Expect a long first download: besides the compiler, two upstream crates still list the GNATprove prover as a dependency, a [known issue](#known-issues).
+Accept Alire’s offer to set up the native toolchain. The first run downloads the compiler, so expect a wait.
 
 The simulated board prints `LED on` and `LED off`. Stop with **Ctrl+C**. Stay in `tour/pc` for the next five steps. `alr run --list` shows the six executables. Edit the files in `tour/src` or run the supplied versions. With a Nucleo-G431KB you can also [build the same programs for the board](#run-on-the-nucleo).
 
@@ -237,7 +237,7 @@ end Chip_Id;
 alr run chip_id
 ```
 
-Look for `Chip ID 0x00000060`. The formatter always prints eight digits.
+Look for `Chip ID 0x60`.
 
 **Try a different chip at the same address.**
 
@@ -245,7 +245,7 @@ Look for `Chip ID 0x00000060`. The formatter always prints eight digits.
 SENSOR=other alr run chip_id
 ```
 
-The probe succeeds but the ID is `0x00000042`. We can now detect a wrong module that an address scan would miss, and we will check identity before writing any configuration register.
+The probe succeeds but the ID is `0x42`. We can now detect a wrong module that an address scan would miss, and we will check identity before writing any configuration register.
 
 ## Read the temperature
 
@@ -268,10 +268,10 @@ Add `with BMP;` to the main program. We need a sensor object to hold the calibra
 Sensor : BMP.Sensor;
 Temp_C : BMP.Temperature;
 Settings : constant BMP.Pwr_Control :=
-  (Temp_En => 1, Modee => BMP.Normal, others => <>);
+  (Temp_En => 1, Mode => BMP.Normal, others => <>);
 ```
 
-`Pwr_Control` mirrors the chip’s power-control register bit for bit. `Modee` is the field name in this [version of the driver](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.ads). The other fields keep their defaults. This step also moves the probe and ID check into a function, `Identify`, whose argument uses the address type from `I2C_Types`, so add `with I2C_Types;`. Once the ID matches, open the sensor once and sample in the loop.
+`Pwr_Control` mirrors the chip’s power-control register bit for bit. The other fields keep their defaults. This step also moves the probe and ID check into a function, `Identify`, whose argument uses the address type from `I2C_Types`, so add `with I2C_Types;`. Once the ID matches, open the sensor once and sample in the loop.
 
 ```ada
 BMP.Open (Sensor, 16#77#, Settings);
@@ -315,7 +315,7 @@ procedure Temperature is
    end Identify;
 
    Settings : constant BMP.Pwr_Control :=
-     (Temp_En => 1, Modee => BMP.Normal, others => <>);
+     (Temp_En => 1, Mode => BMP.Normal, others => <>);
 begin
    Board.Initialize;
    if Identify (16#77#) then
@@ -398,7 +398,7 @@ procedure Shared_Bus is
    end Identify;
 
    Settings : constant BMP.Pwr_Control :=
-     (Temp_En => 1, Modee => BMP.Normal, others => <>);
+     (Temp_En => 1, Mode => BMP.Normal, others => <>);
 begin
    Board.Initialize;
    if Identify (16#77#) and then Identify (16#76#) then
@@ -471,7 +471,7 @@ Disconnect power before wiring. Use a 3.3 V breakout set to I²C mode, and check
 | SCL | PA9 |
 | Address | 0x77 for the first sensor, 0x76 for the optional second |
 
-Flash `bin/probe`, `bin/chip_id` and `bin/temperature` in that order. Look for an ACK, ID 0x60 and a plausible reading. `bin/shared_bus` needs two sensors. If the probe fails with correct wiring, the G431 I²C driver has two [known issues](#known-issues) around clock selection and timing.
+Flash `bin/probe`, `bin/chip_id` and `bin/temperature` in that order. Look for an ACK, ID 0x60 and a plausible reading. `bin/shared_bus` needs two sensors. The bundled G431 I²C driver’s bus timing has not been measured on a board; see [known issues](#known-issues).
 
 ### What changed between the two builds?
 
@@ -557,7 +557,8 @@ package I2C_2_HW is new STM32G431_I2C
   (Periph     => STM32G431xx.I2C.I2C2_Periph'Access,
    Get_Clock  => Clock_Tree.Get_I2C2_Clock,
    RCC_Enable => Clock_Tree.Enable_I2C2,
-   RCC_Reset  => Clock_Tree.Reset_I2C2);
+   RCC_Reset  => Clock_Tree.Reset_I2C2,
+   RCC_Select_HSI16 => Clock_Tree.Select_I2C2_HSI16);
 ```
 
 **Where `I2C2_Periph` comes from.** Every STM32 ships with an SVD file, the vendor’s XML description of every register and bit field. The `stm32g431` crate contains Ada generated from it by svd2ada. Where C has `stm32g431xx.h` and `I2C2->CR1 |= I2C_CR1_PE`, Ada has a volatile record type laid out bit for bit like the register block and one object, `I2C2_Periph`, overlaid at the controller’s base address. `I2C2_Periph.CR1.PE := 1` is the same read-modify-write, with no cast and no shift constant. `'Access` takes its address, so the instance works on that block and no other.
@@ -705,7 +706,7 @@ From HSI16: 16 MHz ÷ 4 × 40 ÷ 2 = **80 MHz**, with AHB and APB prescalers at 
 
 [Clock_Tree](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/clock_tree.adb#L24-L161) derives peripheral frequencies from that configuration plus the live RCC registers. The [SPI1 instance](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/instances.ads#L30-L41) binds `Get_Clock` to `Clock_Tree.Get_SPI1_Clock`. When `Board.Initialize` opens the bus, the [SPI driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/spi/stm32g431_spi.adb#L15-L61) reads 80 MHz and picks the smallest divider that keeps SCK at or below the request. 80 ÷ 64 is 1.25 MHz, too fast. 80 ÷ 128 is 625 kHz. The request was a ceiling, and the trace is correct.
 
-The USART driver computes its baud divisor the same way. The G431 I²C driver does not yet; see [known issues](#known-issues). `Board.Initialize` then configures the LED and pins and opens USART2, I2C2 and SPI1, in that order, with every instance already in existence.
+The USART driver computes its baud divisor the same way. The G431 I²C driver instead routes HSI16 to its controller and uses fixed timings for 16 MHz; see [known issues](#known-issues). `Board.Initialize` then configures the LED and pins and opens USART2, I2C2 and SPI1, in that order, with every instance already in existence.
 
 ## Control and data planes
 
@@ -854,15 +855,13 @@ With any change, name the affected crates and instances, include a repeatable te
 
 Found while writing this guide. Each is a good first contribution.
 
-- **G431 I²C clock selection.** The [driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L51-L97) writes `I2C1SEL` even for I2C2 and uses fixed timing fields instead of `Get_Clock`. The [F746 timing table](https://github.com/GNAT-Academic-Program/stm32f746_ghal/blob/a626d28e0727a6fdcb77ac51340f9f82d3ac0c44/src/i2c/stm32f746_i2c.adb#L42-L83) shows one way to handle unsupported frequencies explicitly.
-- **Nucleo pin comment.** An old comment in `board.ads` lists PB6/PB7 for I²C. The binding is I2C2 on PA8/PA9.
-- **GNATprove as a hard dependency** in `i2c_generic` and `machine_types`, so every application downloads the prover.
-- **BMP390 field name.** `Pwr_Control.Modee` is a typo kept because `Mode` is the type name.
-- **Debug.Hex width.** Always eight digits, so a byte prints as `0x00000060`.
+- **G431 I²C timing.** The upstream [driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L51-L97) writes `I2C1SEL` for every instance, so on the Nucleo’s I2C2 the 16 MHz timings run against an unselected 80 MHz PCLK. The bundled copy adds an `RCC_Select_HSI16` formal and `Clock_Tree.Select_I2Cx_HSI16` hooks. That compiles and links; SCL has not been measured. The timings are still fixed for HSI16 rather than derived from `Get_Clock`, as the [F746 driver](https://github.com/GNAT-Academic-Program/stm32f746_ghal/blob/a626d28e0727a6fdcb77ac51340f9f82d3ac0c44/src/i2c/stm32f746_i2c.adb#L42-L83) does.
 - **NOR flash completion.** [Poll_WIP](https://github.com/GNAT-Academic-Program/nor_flash_generic/blob/b223c7fb9949008120b8e5ccb70a492b30b9832a/src/nor_flash_data.adb#L28-L45) has a counter but no timeout exit.
 - **Framebuffer semantics.** [Update_Layer](https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_control.adb#L29-L54) ignores `Copy_Back`. Specify which buffer holds which pixels after a swap.
 - **Stale example.** [spi_0.adb](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/spi_0.adb) passes a bus object the [current interface](https://github.com/GNAT-Academic-Program/spi_generic/blob/4644f66d5de5db216fc264abbc36ae53ad56244e/src/spi_interface.ads) no longer takes.
 - **This guide on hardware.** The Nucleo images were linked, not flashed. [Run on the Nucleo](#run-on-the-nucleo) needs confirming on a board.
+
+Fixed in the bundled copies under `vendor/` and `device/`, still open upstream: GNATprove listed as a build dependency of `i2c_generic` and `machine_types`; the stale PB6/PB7 comment in the Nucleo `board.ads`; the `Modee` field in `BMP390.Pwr_Control`, now `Mode` of type `Power_Mode`; and `Debug.Hex` printing eight digits for a byte. `SOURCES.md` in each archive lists the patches.
 
 ## Contracts and verification
 

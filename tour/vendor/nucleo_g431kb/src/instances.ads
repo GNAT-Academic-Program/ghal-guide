@@ -45,7 +45,8 @@ package Instances is
      (Periph     => STM32G431xx.I2C.I2C2_Periph'Access,
       Get_Clock  => Clock_Tree.Get_I2C2_Clock,
       RCC_Enable => Clock_Tree.Enable_I2C2,
-      RCC_Reset  => Clock_Tree.Reset_I2C2);
+      RCC_Reset  => Clock_Tree.Reset_I2C2,
+      RCC_Select_HSI16 => Clock_Tree.Select_I2C2_HSI16);
 
    package I2C_1 is new I2C_Interface
      (Driver_Init        => I2C_2_HW.Init,

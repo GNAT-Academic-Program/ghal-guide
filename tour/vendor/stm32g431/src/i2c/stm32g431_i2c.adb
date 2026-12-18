@@ -66,7 +66,7 @@ package body STM32G431_I2C is
       RCC_Enable;
       RCC_Reset;
 
-      RCC_Periph.CCIPR1.I2C1SEL := 2;
+      RCC_Select_HSI16;
 
       Periph.CR1.PE := 0;
 

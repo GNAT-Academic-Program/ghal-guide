@@ -23,8 +23,8 @@ package BMP390 is
    subtype Raw_Temperature is MT.UInt32;
    subtype Temperature     is Float;
 
-   type Mode is (Sleep, Forced_1, Forced_2, Normal) with Size => 2;
-   for Mode use (
+   type Power_Mode is (Sleep, Forced_1, Forced_2, Normal) with Size => 2;
+   for Power_Mode use (
       Sleep    => 2#00#,
       Forced_1 => 2#01#,
       Forced_2 => 2#10#,
@@ -35,7 +35,7 @@ package BMP390 is
       Press_En   : MT.Bit   := 0;
       Temp_En    : MT.Bit   := 0;
       Reserved_0 : MT.UInt2 := 0;
-      Modee      : Mode     := Sleep;
+      Mode       : Power_Mode := Sleep;
       Reserved_1 : MT.UInt2 := 0;
    end record with Size => 8;
 
@@ -43,7 +43,7 @@ package BMP390 is
       Press_En   at 0 range 0 .. 0;
       Temp_En    at 0 range 1 .. 1;
       Reserved_0 at 0 range 2 .. 3;
-      Modee      at 0 range 4 .. 5;
+      Mode       at 0 range 4 .. 5;
       Reserved_1 at 0 range 6 .. 7;
    end record;
 

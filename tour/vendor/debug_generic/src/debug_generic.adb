@@ -21,16 +21,12 @@ package body Debug_Generic is
       function Digit (N : Natural) return Character is
       (if N < 10 then Character'Val (Character'Pos ('0') + N)
          else Character'Val (Character'Pos ('A') + (N - 10)));
+      --  Whole bytes, no leading zero bytes: 0x60, 0x0142, 0x12345678.
+      function Bytes (N : Natural) return String is
+        (if N < 16#100# then Digit (N / 16) & Digit (N mod 16)
+         else Bytes (N / 16#100#) & Digit ((N / 16) mod 16) & Digit (N mod 16));
    begin
-      return "0x"
-      & Digit ((B / 16#10000000#) mod 16)
-      & Digit ((B / 16#1000000#)  mod 16)
-      & Digit ((B / 16#100000#)   mod 16)
-      & Digit ((B / 16#10000#)    mod 16)
-      & Digit ((B / 16#1000#)     mod 16)
-      & Digit ((B / 16#100#)      mod 16)
-      & Digit ((B / 16#10#)       mod 16)
-      & Digit  (B                 mod 16);
+      return "0x" & Bytes (B);
    end Hex;
 
    function Img (N : Integer) return String is

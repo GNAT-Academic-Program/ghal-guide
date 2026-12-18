@@ -24,7 +24,7 @@ procedure Temperature is
    end Identify;
 
    Settings : constant BMP.Pwr_Control :=
-     (Temp_En => 1, Modee => BMP.Normal, others => <>);
+     (Temp_En => 1, Mode => BMP.Normal, others => <>);
 begin
    Board.Initialize;
    if Identify (16#77#) then
