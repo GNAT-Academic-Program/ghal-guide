@@ -469,7 +469,7 @@ The manifest names one crate, the board. Alire pulls in the rest of the stack be
 | Board | `nucleo_g431kb` | Pin assignments, peripheral instances, `Board.Initialize` |
 | MCU | `stm32g431` (repository `stm32g431_ghal`) | Register definitions, clock tree, peripheral drivers |
 | Runtime | `light_tasking_stm32g4xx` | Startup code, clocks, `delay`, tasking (Jorvik profile) |
-| Compiler | `gnat_arm_elf` | GNAT cross compiler for Arm Cortex-M |
+| Compiler | `gnat_arm_elf` | Ada cross compiler for Arm Cortex-M, named GNAT |
 
 The build puts one image per step in `bin/`. Flash the first one. This replaces whatever firmware the G431 holds.
 
