@@ -185,7 +185,9 @@ Now make it pretend nothing is connected. The stand-in reads an environment vari
 SENSOR=absent alr run probe
 ```
 
-The LED still toggles. The console reports `No ACK at 0x77`. On real hardware, [Probe](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L124-L170) can also return false on a busy bus or a timeout. Either way, a failed probe points at the wiring or the device. A successful one only proves that *something* answered at 0x77. **Which chip was it?**
+The LED still toggles. The console reports `No ACK at 0x77`. On real hardware, [Probe](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L124-L170) can also return false on a busy bus or a timeout. Either way, a failed probe points at the wiring or the device.
+
+A successful probe is weaker than it looks. An ACK means a device exists at 0x77. It does not say which one. Several common sensors use that same address, the BMP280 and BME280 among them, and all of them acknowledge identically. On a real bus, a wrong module or a mislabeled breakout passes this test. To know we are talking to a BMP390, we have to ask the chip who it is. That is the next step.
 
 ## Read the chip ID
 
