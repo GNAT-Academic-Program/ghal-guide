@@ -29,6 +29,6 @@ alr build
 alr with --tree
 ```
 
-Each executable is in bin/. Flash through the on-board ST-LINK with OpenOCD: `openocd -f board/st_nucleo_g4.cfg -c "program bin/blink verify reset exit"`. This replaces the current firmware. Serial is 115200 8N1. Use a BMP390 at 0x77 on PA8 (SDA) and PA9 (SCL) for probe, chip_id and temperature. Add 0x76 for shared_bus. Verify module supply, pull-ups and SCL timing. The bundled G431 driver selects HSI16 for I2C2; SCL has not been measured on a board.
+Each executable is in bin/. Flash through the on-board ST-LINK with OpenOCD: `openocd -f board/st_nucleo_g4.cfg -c "program bin/blink verify reset exit"`. This replaces the current firmware. Console output arrives on the ST-LINK's USB serial device, /dev/ttyACM0 on Linux: `picocom -b 115200 /dev/ttyACM0`. Use a BMP390 at 0x77 on PA8 (SDA) and PA9 (SCL) for probe, chip_id and temperature. Add 0x76 for shared_bus. Verify module supply, pull-ups and SCL timing. The bundled G431 driver selects HSI16 for I2C2; SCL has not been measured on a board.
 
 Both builds share src/ and device/. See SOURCES.md for the application-level Alire pins and upstream revisions. The PC programs were run and the firmware was linked. No hardware measurements were taken.

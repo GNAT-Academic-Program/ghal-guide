@@ -122,7 +122,7 @@ end Console;
 alr run console
 ```
 
-On the PC, each LED message is followed by `tick`. On the Nucleo you read `tick` on the ST-LINK serial port at **115200 baud, 8N1**.
+On the PC, each LED message is followed by `tick`. The Nucleo has no screen. There, `tick` leaves the chip through a serial port and reaches your PC over the same USB cable; [Run on the Nucleo](#run-on-the-nucleo) shows how to open it.
 
 The same [Debug_Generic body](https://github.com/GNAT-Academic-Program/debug_generic/blob/004456d104a18ce7cac45872ac6f54f66ee10b4c/src/debug_generic.adb) converts the string to bytes in both builds. On the PC the bytes go to the terminal. On the Nucleo [Board_Log](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/debug/board_log.adb) sends them to USART2. We changed where the bytes go without changing the call that produces them.
 
@@ -477,7 +477,13 @@ The build puts one image per step in `bin/`. Flash the first one. This replaces 
 openocd -f board/st_nucleo_g4.cfg -c "program bin/blink verify reset exit"
 ```
 
-Look for a one-second blink cycle. Repeat with `bin/console` and open the ST-LINK serial port at 115200 baud, 8N1.
+Look for a one-second blink cycle. Repeat with `bin/console`. Its `tick` lines leave the G431 on USART2, a serial port. The ST-LINK chip forwards them over the USB cable, and your PC sees a serial device: `/dev/ttyACM0` on Linux, `/dev/cu.usbmodem*` on macOS. Open it with any serial terminal.
+
+```bash
+picocom -b 115200 /dev/ttyACM0
+```
+
+115200 is the speed in bits per second, matching what `Board_Log` configured. The other settings, 8 data bits, no parity, one stop bit, are every terminal’s defaults. Expect two `tick` lines per second.
 
 **Debug.** The same ST-LINK is a debugger. Leave `openocd -f board/st_nucleo_g4.cfg` running in one terminal as a GDB server. In another, start GNAT’s GDB, which understands Ada, on the image you flashed.
 
