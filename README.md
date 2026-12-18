@@ -177,13 +177,15 @@ end Probe;
 alr run probe
 ```
 
-Expect `ACK at 0x77`. Who acknowledged? On the PC, `Board.I2C_1` is the real `I2C_Interface` instantiated over ten procedures in `pc/host/board.adb` instead of a register driver. Those procedures play two BMP390s, at 0x77 and 0x76. When the program starts they read an environment variable, `SENSOR`, that selects the scenario: unset, both chips answer; `absent`, nothing on the bus answers; `other`, a different chip sits at 0x77. Set it for one run only. In a POSIX shell:
+Expect `ACK at 0x77`. There is no chip on your PC. The stand-in board package in `pc/host/board.adb` answers the bus calls itself, and by default it pretends to be a BMP390 at 0x77.
+
+Now make it pretend nothing is connected. The stand-in reads an environment variable called `SENSOR` when the program starts. Setting it to `absent` for one run, in a POSIX shell:
 
 ```bash
 SENSOR=absent alr run probe
 ```
 
-The LED still toggles. The console reports `No ACK at 0x77`. On the G431, [Probe](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L124-L170) can also return false on a busy bus or a timeout. A successful probe still leaves one question open. **Which chip answered?**
+The LED still toggles. The console reports `No ACK at 0x77`. On real hardware, [Probe](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L124-L170) can also return false on a busy bus or a timeout. Either way, a failed probe points at the wiring or the device. A successful one only proves that *something* answered at 0x77. **Which chip was it?**
 
 ## Read the chip ID
 
@@ -241,7 +243,7 @@ alr run chip_id
 
 Look for `Chip ID 0x60`.
 
-**Try a different chip at the same address.**
+**Try a different chip at the same address.** The stand-in has a second scenario, `SENSOR=other`, in which some other part sits at 0x77 and acknowledges like a BMP390 would.
 
 ```bash
 SENSOR=other alr run chip_id
@@ -435,7 +437,7 @@ Inlet  25 C
 Outlet 26 C
 ```
 
-**Both simulated devices returned the same raw sample.** The second differs by one calibration byte in `pc/host/board.adb`. Had the driver kept the coefficients in a package variable, opening the outlet would have overwritten the inlet calibration and both would read 26 °C. Look at the private part of [BMP390.Sensor](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.ads): each record carries its own address and calibration.
+For this step the stand-in board plays a second BMP390 at 0x76. **Both return the same raw sample.** The second differs by one calibration byte in `pc/host/board.adb`. Had the driver kept the coefficients in a package variable, opening the outlet would have overwritten the inlet calibration and both would read 26 °C. Look at the private part of [BMP390.Sensor](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.ads): each record carries its own address and calibration.
 
 Two chips with the same fixed address cannot be told apart by software on the same wires. Use different buses, with one driver instance per bus, or a hardware multiplexer.
 

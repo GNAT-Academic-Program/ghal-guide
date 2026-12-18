@@ -319,9 +319,10 @@ alr<span class="w"> </span>run<span class="w"> </span>blink</code></pre></div>
 </details>
 
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code>alr<span class="w"> </span>run<span class="w"> </span>probe</code></pre></div>
-<p>Expect <code>ACK at 0x77</code>. Who acknowledged? On the PC, <code>Board.I2C_1</code> is the real <code>I2C_Interface</code> instantiated over ten procedures in <code>pc/host/board.adb</code> instead of a register driver. Those procedures play two BMP390s, at 0x77 and 0x76. When the program starts they read an environment variable, <code>SENSOR</code>, that selects the scenario: unset, both chips answer; <code>absent</code>, nothing on the bus answers; <code>other</code>, a different chip sits at 0x77. Set it for one run only. In a POSIX shell:</p>
+<p>Expect <code>ACK at 0x77</code>. There is no chip on your PC. The stand-in board package in <code>pc/host/board.adb</code> answers the bus calls itself, and by default it pretends to be a BMP390 at 0x77.</p>
+<p>Now make it pretend nothing is connected. The stand-in reads an environment variable called <code>SENSOR</code> when the program starts. Setting it to <code>absent</code> for one run, in a POSIX shell:</p>
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="nv">SENSOR</span><span class="o">=</span>absent<span class="w"> </span>alr<span class="w"> </span>run<span class="w"> </span>probe</code></pre></div>
-<p>The LED still toggles. The console reports <code>No ACK at 0x77</code>. On the G431, <a href="https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L124-L170">Probe</a> can also return false on a busy bus or a timeout. A successful probe still leaves one question open. <strong>Which chip answered?</strong></p>
+<p>The LED still toggles. The console reports <code>No ACK at 0x77</code>. On real hardware, <a href="https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L124-L170">Probe</a> can also return false on a busy bus or a timeout. Either way, a failed probe points at the wiring or the device. A successful one only proves that <em>something</em> answered at 0x77. <strong>Which chip was it?</strong></p>
 <h2 id="read-the-chip-id"><span class="step">Step 04 / 06</span>Read the chip ID</h2>
 <p>The BMP390 has a read-only identifier at register <code>0x00</code>. The expected byte is <code>0x60</code>. Three numbers are now in play.</p>
 <div class="table"><table>
@@ -386,7 +387,7 @@ alr<span class="w"> </span>run<span class="w"> </span>blink</code></pre></div>
 
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code>alr<span class="w"> </span>run<span class="w"> </span>chip_id</code></pre></div>
 <p>Look for <code>Chip ID 0x60</code>.</p>
-<p><strong>Try a different chip at the same address.</strong></p>
+<p><strong>Try a different chip at the same address.</strong> The stand-in has a second scenario, <code>SENSOR=other</code>, in which some other part sits at 0x77 and acknowledges like a BMP390 would.</p>
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="nv">SENSOR</span><span class="o">=</span>other<span class="w"> </span>alr<span class="w"> </span>run<span class="w"> </span>chip_id</code></pre></div>
 <p>The probe succeeds but the ID is <code>0x42</code>. We can now detect a wrong module that an address scan would miss, and we will check identity before writing any configuration register.</p>
 <h2 id="read-the-temperature"><span class="step">Step 05 / 06</span>Read the temperature</h2>
@@ -535,7 +536,7 @@ alr<span class="w"> </span>run<span class="w"> </span>blink</code></pre></div>
 <div class="listing"><div class="cap"><span>Output</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code>Inlet  25 C
 Outlet 26 C
 </code></pre></div>
-<p><strong>Both simulated devices returned the same raw sample.</strong> The second differs by one calibration byte in <code>pc/host/board.adb</code>. Had the driver kept the coefficients in a package variable, opening the outlet would have overwritten the inlet calibration and both would read 26 °C. Look at the private part of <a href="https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.ads">BMP390.Sensor</a>: each record carries its own address and calibration.</p>
+<p>For this step the stand-in board plays a second BMP390 at 0x76. <strong>Both return the same raw sample.</strong> The second differs by one calibration byte in <code>pc/host/board.adb</code>. Had the driver kept the coefficients in a package variable, opening the outlet would have overwritten the inlet calibration and both would read 26 °C. Look at the private part of <a href="https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.ads">BMP390.Sensor</a>: each record carries its own address and calibration.</p>
 <p>Two chips with the same fixed address cannot be told apart by software on the same wires. Use different buses, with one driver instance per bus, or a hardware multiplexer.</p>
 <p>That ends the tour on the PC. With a board, the next section flashes the same programs. Otherwise, <a href="#what-survives-compilation">see what the compiler made of them</a>.</p>
 <h2 id="run-on-the-nucleo">Run on the Nucleo</h2>
