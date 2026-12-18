@@ -258,7 +258,7 @@ The probe succeeds but the ID is `0x42`. We can now detect a wrong module that a
 
 The BMP390 returns a 24-bit sample, and each chip stores calibration coefficients the driver must apply. Putting those registers and the compensation formula in the loop would make every application repeat the work.
 
-The [BMP390 driver](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.adb) already does it. We have to tell it which bus to use. The example does that in a separate file, [bmp.ads](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp.ads).
+The [BMP390 driver](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.adb) already does it. We have to tell it which bus to use. The example does that in a separate file, [bmp.ads](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp.ads). That file is application code, not part of the driver: the driver never names a board, and this binding is the one line that does.
 
 ```ada
 with BMP390;
