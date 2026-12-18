@@ -449,7 +449,7 @@ That ends the tour on the PC. With a board, the next section flashes the same pr
 
 **What you need.** The [Nucleo-G431KB](https://www.st.com/en/evaluation-tools/nucleo-g431kb.html) is a development board from STMicroelectronics, sold by ST, Mouser, DigiKey and Farnell for about ten dollars. It is the size of an Arduino Nano. The chip on it, an STM32G431KB, is a 32-bit Arm Cortex-M4 microcontroller with 128 KB of flash and 32 KB of RAM. If your reference point is a Raspberry Pi, this is a different kind of machine: no operating system, no Linux, no shell. Your program is the only thing running. It starts at reset and keeps the whole chip to itself.
 
-The board includes an ST-LINK, a debugger and programmer, on the same PCB. One USB cable powers the board, flashes it and carries a serial port back to your PC. Nothing else is required for the first two steps. For the rest you need a BMP390 breakout, about ten dollars from Adafruit or similar, and a few jumper wires. To flash and debug you need [OpenOCD](https://openocd.org/). It is in every Linux distribution, `sudo apt install openocd` on Debian and Ubuntu, and in Homebrew. The same tool serves the DISCO and the NEORV32 softcore later in this guide. On Linux, install the udev rules it ships so the ST-LINK is accessible without root.
+The board includes an ST-LINK, a debugger and programmer, on the same PCB. One USB cable powers the board, flashes it and carries a serial port back to your PC. Nothing else is required for the first two steps. For the rest you need a BMP390 breakout, about ten dollars from Adafruit or similar, and a few jumper wires. To flash and debug you need [OpenOCD](https://openocd.org/), available from every Linux distribution and Homebrew.
 
 Use the same six source files from [ghal-tour.zip](ghal-tour.zip).
 
@@ -482,7 +482,7 @@ alr exec -- arm-eabi-gdb bin/probe
 (gdb) print found
 ```
 
-probe-rs also flashes and debugs the two STM32 boards, with `probe-rs run --chip STM32G431KBTx bin/blink`, but has no target for the NEORV32.
+probe-rs works too: `probe-rs run --chip STM32G431KBTx bin/blink`.
 
 ### Connect the BMP390
 
