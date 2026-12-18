@@ -14,7 +14,7 @@ You do not need a board to start. The tour runs the real I²C and sensor code on
 
 | Part | Read it if |
 | --- | --- |
-| **Guided tour** | You want to see GHAL work. Six programs, from a blinking LED to two sensors on one bus. About an hour. |
+| **Guided tour** | You want to see GHAL work. Six programs, from a blinking LED to two sensors on one bus. |
 | **Inside GHAL** | You want to know what the compiler did, how a board binds a controller to a name, and where clocks come from. |
 | **Contribute** | You want to write a driver, port a board or change the framework. |
 
