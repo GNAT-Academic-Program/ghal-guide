@@ -8,7 +8,7 @@ In C, portability usually means a struct of function pointers, which costs an in
 
 You do not need a board to start. The tour runs the real I²C and sensor code on your PC against a simulated bus. One command builds everything and prints output in seconds. The same six source files then build for a Nucleo-G431KB unchanged.
 
-**Status.** GHAL comes from the GNAT Academic Program at AdaCore. It supports two STM32 boards, the Nucleo-G431KB and the STM32F746G-DISCO, with a RISC-V port in progress. Drivers are blocking and polled. There are no interrupt-driven or DMA transfers yet. The toolchain is the free FSF GNAT compiler, installed by [Alire](https://alire.ada.dev/), the Ada package manager. Underneath sits GNAT’s Ravenscar runtime, the restricted tasking profile defined in the Ada standard and used in certified avionics and space software. It is not a hobby library.
+**Status.** GHAL comes from the GNAT Academic Program at AdaCore. It supports two STM32 boards, the Nucleo-G431KB and the STM32F746G-DISCO, with a RISC-V port in progress. Drivers are blocking and polled. There are no interrupt-driven or DMA transfers yet. The toolchain is the free FSF GNAT compiler, installed by [Alire](https://alire.ada.dev/), the Ada package manager. Underneath sits GNAT’s Jorvik runtime, the Ada 2022 successor to the Ravenscar profile, a restricted tasking model defined in the Ada standard and used in certified avionics and space software. It is not a hobby library.
 
 **Who this is for.** You have programmed in C, Java, C#, Python or similar. No Ada is assumed.
 
@@ -36,8 +36,8 @@ The tour explains each construct when it first appears. This is the cheat sheet.
 | `X'Image`, `X'Access` | `printf("%d", x)`, `&x` | Attributes hang off a name with a tick. |
 | `(Temp_En => 1, others => <>)` | Designated initializer | `others => <>` means "defaults for the rest". |
 | `type Sensor is limited private;` | Opaque struct you cannot copy | Clients cannot see inside or assign it. |
-| `delay 0.5;` | `HAL_Delay` | A language feature. The Ravenscar runtime owns SysTick to serve it. |
-| the runtime | crt0, `SystemInit`, vector table and a libc subset in one library | Here, GNAT’s implementation of the Ravenscar profile from Annex D of the Ada standard. Chosen as a crate. See [Clocks, startup and the runtime](#clocks-startup-and-the-runtime). |
+| `delay 0.5;` | `HAL_Delay` | A language feature. The Jorvik runtime owns SysTick to serve it. |
+| the runtime | crt0, `SystemInit`, vector table and a libc subset in one library | Here, GNAT’s implementation of the Jorvik profile from Annex D of the Ada standard, Ravenscar’s successor. Chosen as a crate. See [Clocks, startup and the runtime](#clocks-startup-and-the-runtime). |
 
 Ada is case-insensitive. Arrays index with parentheses. Blocks end with `end` and the name they close.
 
@@ -63,7 +63,7 @@ end Blink;
 
 The two `with` clauses import the `Board` and `Gpio` packages. A parameterless `procedure` is the program. `Board.Initialize` prepares the hardware once. The loop calls `Gpio.Toggle` with the pin the board names `Board.Led`. The delay is in seconds.
 
-If you are wondering who implements that delay on a bare chip: the runtime does, and it takes SysTick for the purpose. That runtime is not a convenience library someone pushed to GitHub. It is GNAT’s implementation of the Ravenscar profile, a restricted tasking model written into the Ada standard and used in certified avionics and space software because it is small enough to review line by line. [More on what it owns and why](#clocks-startup-and-the-runtime).
+If you are wondering who implements that delay on a bare chip: the runtime does, and it takes SysTick for the purpose. That runtime is not a convenience library someone pushed to GitHub. It is GNAT’s implementation of the Jorvik profile, the Ada 2022 successor to Ravenscar: a restricted tasking model written into the Ada standard and used in certified avionics and space software because it is small enough to review line by line. [More on what it owns and why](#clocks-startup-and-the-runtime).
 
 On the Nucleo-G431KB, the [pin map](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board_gpio.ads#L9-L12) assigns the green LED to PB8. Move the LED on a custom board and only that assignment changes.
 
@@ -676,7 +676,7 @@ openocd -f board/stm32f746g-disco.cfg \
 
 ### What the runtime is
 
-A C program on a bare microcontroller still needs code you did not write: the vector table, the reset handler that copies `.data` and zeroes `.bss`, `SystemInit` for the PLL, and whatever libc you link. In Ada that bundle is the **runtime**, and it also implements language features that need support at run time, such as `delay` and tasking. GNAT ships several profiles per chip. `light` has no tasking, heap or exception propagation. `light-tasking`, used here, adds the **Ravenscar profile**: a restricted tasking model defined in the Ada standard itself, in Annex D, not by GNAT or by this project. Tasks are static, never terminate, and synchronize through protected objects with ceiling locking, which makes schedulability analysis tractable. It is the profile used in certified avionics and space software, where the runtime has to be small enough to be reviewed line by line. `light_tasking_stm32g4xx` is that profile built for the STM32G4 family, selected in the board manifest like any other crate.
+A C program on a bare microcontroller still needs code you did not write: the vector table, the reset handler that copies `.data` and zeroes `.bss`, `SystemInit` for the PLL, and whatever libc you link. In Ada that bundle is the **runtime**, and it also implements language features that need support at run time, such as `delay` and tasking. GNAT ships several profiles per chip. `light` has no tasking, heap or exception propagation. `light-tasking`, used here, adds the **Jorvik profile**: a restricted tasking model defined in the Ada standard itself, in Annex D, not by GNAT or by this project. Jorvik is the Ada 2022 successor to Ravenscar, the profile used in certified avionics and space software, where the runtime has to be small enough to be reviewed line by line. It keeps what makes that possible: tasks are static and never terminate, there is no abort and no task hierarchy, and protected objects use ceiling locking, so schedulability analysis stays tractable. It relaxes three Ravenscar rules: a protected object may have several entries, entry queues may hold more than one task, and relative delays such as `delay 0.5` are allowed. Both runtimes used in this guide, for the G4 and the F746, declare `pragma Profile (Jorvik)` in their `system.ads`. `light_tasking_stm32g4xx` is that profile built for the STM32G4 family, selected in the board manifest like any other crate.
 
 So `delay 0.5` is a standard language feature served by a standard profile, timed by SysTick. And the runtime, not the board, programs the system clock before your first line runs.
 
