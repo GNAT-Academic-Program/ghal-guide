@@ -449,7 +449,7 @@ That ends the tour on the PC. With a board, the next section flashes the same pr
 
 **What you need.** The [Nucleo-G431KB](https://www.st.com/en/evaluation-tools/nucleo-g431kb.html) is a development board from STMicroelectronics, sold by ST, Mouser, DigiKey and Farnell for about ten dollars. It is the size of an Arduino Nano. The chip on it, an STM32G431KB, is a 32-bit Arm Cortex-M4 microcontroller with 128 KB of flash and 32 KB of RAM. If your reference point is a Raspberry Pi, this is a different kind of machine: no operating system, no Linux, no shell. Your program is the only thing running. It starts at reset and keeps the whole chip to itself.
 
-The board includes an ST-LINK, a debugger and programmer, on the same PCB. One USB cable powers the board, flashes it and carries a serial port back to your PC. Nothing else is required for the first two steps. For the rest you need a BMP390 breakout, about ten dollars from Adafruit or similar, and a few jumper wires. To flash and debug you need [OpenOCD](https://openocd.org/), available from every Linux distribution and Homebrew.
+The board carries two chips. The STM32G431KB is the target. The other is a second STM32 running ST’s **ST-LINK** firmware, which makes it a programmer and debugger. It talks to your PC over USB and to the G431 over SWD, a two-wire debug port, and it also forwards the G431’s serial port to your PC as a virtual COM port. One USB cable therefore powers the board, flashes it and gives you a console. [OpenOCD](https://openocd.org/) is the PC-side program that drives the ST-LINK: it halts the G431, writes your firmware into its flash and resets it. It is in every Linux distribution and Homebrew. For the sensor steps you also need a BMP390 breakout, about ten dollars from Adafruit or similar, and jumper wires.
 
 Use the same six source files from [ghal-tour.zip](ghal-tour.zip).
 
@@ -471,7 +471,7 @@ The manifest names one crate, the board. Alire pulls in the rest of the stack be
 | Runtime | `light_tasking_stm32g4xx` | Startup code, clocks, `delay`, tasking (Jorvik profile) |
 | Compiler | `gnat_arm_elf` | GNAT cross compiler for Arm Cortex-M |
 
-The build puts one image per step in `bin/`. Flash through ST-LINK with OpenOCD. This replaces the current firmware.
+The build puts one image per step in `bin/`. Flash the first one. This replaces whatever firmware the G431 holds.
 
 ```bash
 openocd -f board/st_nucleo_g4.cfg -c "program bin/blink verify reset exit"
