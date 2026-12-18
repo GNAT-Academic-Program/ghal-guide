@@ -246,7 +246,7 @@ summary:hover{background:#eaf4f0}
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="nb">cd</span><span class="w"> </span>tour/pc
 alr<span class="w"> </span>run<span class="w"> </span>blink</code></pre></div>
 <p>Accept Alire’s offer to set up the native toolchain. The first run downloads the compiler, so expect a wait.</p>
-<p>The simulated board prints <code>LED on</code> and <code>LED off</code>. Stop with <strong>Ctrl+C</strong>. Stay in <code>tour/pc</code> for the next five steps. <code>alr run --list</code> shows the six executables. Edit the files in <code>tour/src</code> or run the supplied versions. With a Nucleo-G431KB you can also <a href="#run-on-the-nucleo">build the same programs for the board</a>.</p>
+<p>The PC project has no hardware. One small package in <code>pc/host</code> stands in for the board. It prints <code>LED on</code> and <code>LED off</code> instead of toggling a pin, and, from step 3 on, it answers bus requests from a script. Everything above that package is the same code the Nucleo runs. Stop with <strong>Ctrl+C</strong>. Stay in <code>tour/pc</code> for the next five steps. <code>alr run --list</code> shows the six executables. Edit the files in <code>tour/src</code> or run the supplied versions. With a Nucleo-G431KB you can also <a href="#run-on-the-nucleo">build the same programs for the board</a>.</p>
 <p><strong>Try it.</strong> In <code>../src/blink.adb</code>, change <code>delay 0.5;</code> to <code>delay 0.1;</code> and rerun.</p>
 <h2 id="add-a-console"><span class="step">Step 02 / 06</span>Add a console</h2>
 <p>We need a way to see what the sensor returns. Add <code>with Debug;</code> at the top and one line inside the loop.</p>
@@ -318,7 +318,7 @@ alr<span class="w"> </span>run<span class="w"> </span>blink</code></pre></div>
 </details>
 
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code>alr<span class="w"> </span>run<span class="w"> </span>probe</code></pre></div>
-<p>Expect <code>ACK at 0x77</code>. Now run it with the simulated sensors disconnected. In a POSIX shell:</p>
+<p>Expect <code>ACK at 0x77</code>. Who acknowledged? On the PC, <code>Board.I2C_1</code> is the real <code>I2C_Interface</code> instantiated over ten procedures in <code>pc/host/board.adb</code> instead of a register driver. Those procedures play two BMP390s, at 0x77 and 0x76. When the program starts they read an environment variable, <code>SENSOR</code>, that selects the scenario: unset, both chips answer; <code>absent</code>, nothing on the bus answers; <code>other</code>, a different chip sits at 0x77. Set it for one run only. In a POSIX shell:</p>
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="nv">SENSOR</span><span class="o">=</span>absent<span class="w"> </span>alr<span class="w"> </span>run<span class="w"> </span>probe</code></pre></div>
 <p>The LED still toggles. The console reports <code>No ACK at 0x77</code>. On the G431, <a href="https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L124-L170">Probe</a> can also return false on a busy bus or a timeout. A successful probe still leaves one question open. <strong>Which chip answered?</strong></p>
 <h2 id="read-the-chip-id"><span class="step">Step 04 / 06</span>Read the chip ID</h2>

@@ -78,7 +78,7 @@ alr run blink
 
 Accept Alire’s offer to set up the native toolchain. The first run downloads the compiler, so expect a wait.
 
-The simulated board prints `LED on` and `LED off`. Stop with **Ctrl+C**. Stay in `tour/pc` for the next five steps. `alr run --list` shows the six executables. Edit the files in `tour/src` or run the supplied versions. With a Nucleo-G431KB you can also [build the same programs for the board](#run-on-the-nucleo).
+The PC project has no hardware. One small package in `pc/host` stands in for the board. It prints `LED on` and `LED off` instead of toggling a pin, and, from step 3 on, it answers bus requests from a script. Everything above that package is the same code the Nucleo runs. Stop with **Ctrl+C**. Stay in `tour/pc` for the next five steps. `alr run --list` shows the six executables. Edit the files in `tour/src` or run the supplied versions. With a Nucleo-G431KB you can also [build the same programs for the board](#run-on-the-nucleo).
 
 **Try it.** In `../src/blink.adb`, change `delay 0.5;` to `delay 0.1;` and rerun.
 
@@ -175,7 +175,7 @@ end Probe;
 alr run probe
 ```
 
-Expect `ACK at 0x77`. Now run it with the simulated sensors disconnected. In a POSIX shell:
+Expect `ACK at 0x77`. Who acknowledged? On the PC, `Board.I2C_1` is the real `I2C_Interface` instantiated over ten procedures in `pc/host/board.adb` instead of a register driver. Those procedures play two BMP390s, at 0x77 and 0x76. When the program starts they read an environment variable, `SENSOR`, that selects the scenario: unset, both chips answer; `absent`, nothing on the bus answers; `other`, a different chip sits at 0x77. Set it for one run only. In a POSIX shell:
 
 ```bash
 SENSOR=absent alr run probe
