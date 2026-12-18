@@ -708,13 +708,11 @@ So `delay 0.5` is a standard language feature served by a standard profile, time
 
 ### Following one clock
 
-The [board requests](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board.adb) a 1 MHz SPI clock. A logic analyzer shows **625 kHz**. Is that correct?
+[`Board.Initialize`](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board.adb) opens I2C2 in `Standard_Mode`, which means 100 kHz, on a chip whose system clock is 80 MHz. Where does the I²C timing come from?
 
-The previous section followed I2C2. This one follows SPI1, the row above it in the same Instances package, because the SPI driver is the one that computes its timing from `Get_Clock`. The G431 I²C driver takes the same formal but routes HSI16 to its controller and uses fixed timings for 16 MHz; see [known issues](#known-issues).
+A clock setting has two consumers. The runtime programs the hardware. The MCU driver needs to know the resulting frequency. The board gives the same plan to both through Alire configuration.
 
-A clock setting has two consumers. The runtime programs the hardware. The MCU driver needs the resulting frequency to compute a divider. The board gives the same plan to both through Alire configuration.
-
-![The Nucleo supplies clock configuration to the runtime and MCU. Clock_Tree combines those settings with live RCC fields and exposes Get_SPI1_Clock to the board instance.](ghal-clocks.svg)
+![The Nucleo supplies clock configuration to the runtime and MCU. Clock_Tree combines those settings with live RCC fields and exposes Get_I2C2_Clock to the board instance.](ghal-clocks.svg)
 
 ```toml
 [configuration.values]
@@ -731,9 +729,9 @@ stm32g431.PLL_R_Div               = "DIV2"
 
 From HSI16: 16 MHz ÷ 4 × 40 ÷ 2 = **80 MHz**, with AHB and APB prescalers at one. The duplication is a maintenance hazard: a mismatch compiles fine and computes wrong divisors.
 
-[Clock_Tree](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/clock_tree.adb#L24-L161) derives peripheral frequencies from that configuration plus the live RCC registers. The [SPI1 instance](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/instances.ads#L30-L41) binds `Get_Clock` to `Clock_Tree.Get_SPI1_Clock`. When `Board.Initialize` opens the bus, the [SPI driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/spi/stm32g431_spi.adb#L15-L61) reads 80 MHz and picks the smallest divider that keeps SCK at or below the request. 80 ÷ 64 is 1.25 MHz, too fast. 80 ÷ 128 is 625 kHz. The request was a ceiling, and the trace is correct.
+[Clock_Tree](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/clock_tree.adb#L24-L161) derives peripheral frequencies from that configuration plus the live RCC registers. The I2C2 instance from the [previous section](#peripheral-instances) binds `Get_Clock` to `Clock_Tree.Get_I2C2_Clock`, which reads the `I2C2SEL` selector in `CCIPR1` and answers PCLK1, SYSCLK or HSI16 accordingly. When `Board.Initialize` opens the bus, the bundled [I²C driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L51-L97) first calls `RCC_Select_HSI16`, so the controller runs from the 16 MHz oscillator whatever the system clock is. It then loads `TIMINGR` from the reference manual’s table for a 16 MHz kernel: PRESC 3, SCLH 15, SCLL 19. Each tick is 250 ns, the high and low phases add up to 9 µs, and with the synchronisation delays SCL lands near 100 kHz. Ask `Get_I2C2_Clock` now and it reports 16 MHz.
 
-The USART driver computes its baud divisor the same way. `Board.Initialize` then configures the LED and pins and opens USART2, I2C2 and SPI1, in that order, with every instance already in existence.
+The driver never asks. Its timings are a table, not a computation, which is why `Get_Clock` sits unused in this instance; see [known issues](#known-issues). The SPI and USART drivers on the same chip do read `Get_Clock` and divide the 80 MHz it returns down to the requested rate, and the F746 I²C driver derives its timings from it. `Board.Initialize` then configures the LED and pins and opens USART2, I2C2 and SPI1, in that order, with every instance already in existence.
 
 ## Control and data planes
 

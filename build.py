@@ -257,8 +257,8 @@ small='''<div class="narrow">
 <strong>APPLICATION · ghal_examples</strong>
 <div><b>BMP390</b><span>Bus =&gt; Board.I2C_1</span><code>→ BMP</code></div></div>'''
 clocksmall='''<div class="narrow"><strong>Board · alire.toml</strong><div><b>HSI16 ÷ 4 × 40 ÷ 2</b><code>→ 80 MHz SYSCLK</code></div>
-<strong>Runtime · light_tasking_stm32g4xx</strong><div>Programs PLL, prescalers and SysTick.</div><strong>MCU · stm32g431</strong><div><b>Clock_Tree</b><span>Stm32g431_Config + live RCC fields</span><code>→ Get_SPI1_Clock</code></div>
-<strong>Board · instances.ads</strong><div>SPI_1_HW.Init calls Get_Clock.<code>80 MHz ÷ 128 = 625 kHz</code></div></div>'''
+<strong>Runtime · light_tasking_stm32g4xx</strong><div>Programs PLL, prescalers and SysTick.</div><strong>MCU · stm32g431</strong><div><b>Clock_Tree</b><span>Stm32g431_Config + live RCC fields</span><code>→ Get_I2C2_Clock</code></div>
+<strong>Board · instances.ads</strong><div>I2C_2_HW.Init selects HSI16 and loads the 16 MHz table.<code>PRESC 3 · SCLH 15 · SCLL 19 → 100 kHz</code></div></div>'''
 i2csmall='''<div class="narrow"><strong>01 · instances.ads</strong><div><b>STM32G431_I2C</b><span>Periph =&gt; I2C2_Periph'Access</span><code>→ I2C_2_HW</code></div><strong>02 · instances.ads</strong><div><b>I2C_Interface</b><span>Driver_Send =&gt; I2C_2_HW.Send</span><code>→ I2C_1</code></div><p>Board.I2C_1 renames Instances.I2C_1</p><strong>03 · bmp.ads</strong><div><b>BMP390</b><span>Bus =&gt; Board.I2C_1</span><code>→ BMP</code></div></div>'''
 views=[('map' ,'Board',svg('architecture'),small),('clockview','Clocks',svg('clocks'),clocksmall),('inst','I²C',svg('i2c'),i2csmall),('source','Ada',ada,'')]
 toggle=''.join(f'<button type="button" data-mode="{k}" aria-controls="{k}" aria-pressed="{str(k=="map").lower()}">{label}</button>' for k,label,_,_ in views)

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="595" viewBox="0 0 1120 595" role="img" aria-labelledby="clktitle clkdesc">
-<title id="clktitle">Clock configuration and peripheral timing</title><desc id="clkdesc">The Nucleo manifest supplies matching settings to the runtime and the MCU crate. The runtime configures the physical clock tree. The MCU Clock_Tree reads configuration and live RCC fields. The board passes Get_SPI1_Clock to the SPI driver.</desc>
+<title id="clktitle">Clock configuration and peripheral timing</title><desc id="clkdesc">The Nucleo manifest supplies matching settings to the runtime and the MCU crate. The runtime configures the physical clock tree. The MCU Clock_Tree reads configuration and live RCC fields. The board passes Get_I2C2_Clock to the I²C driver.</desc>
 <defs>
 <marker id="clka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#087466" d="M0 0L10 5 0 10Z"/></marker>
 <marker id="clkb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#925b08" d="M0 0L10 5 0 10Z"/></marker>
@@ -30,9 +30,9 @@
 <path d="M832 329V376" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#clka)"/>
 <rect x="565" y="377" width="535" height="95" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
 <text x="588" y="407" fill="#006c60" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">BOARD  /  instances.ads</text>
-<text x="588" y="446" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Get_Clock =&gt; Clock_Tree.Get_SPI1_Clock</text>
+<text x="588" y="446" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Get_Clock =&gt; Clock_Tree.Get_I2C2_Clock</text>
 <path d="M832 472V508" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#clka)"/>
 <rect x="20" y="509" width="1080" height="67" rx="9" fill="#143a3d" stroke="#143a3d" stroke-width="1.4"/>
-<text x="42" y="549" fill="#a1ead9" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">SPI_1_HW.Init</text>
-<text x="251" y="549" fill="#ffffff" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">For an 80 MHz kernel and a 1 MHz ceiling, BR = 6 selects ÷128, or 625 kHz.</text>
+<text x="42" y="549" fill="#a1ead9" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">I2C_2_HW.Init</text>
+<text x="251" y="549" fill="#ffffff" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Selects HSI16, then the 16 MHz table: PRESC 3, SCLH 15, SCLL 19, about 100 kHz.</text>
 </svg>
