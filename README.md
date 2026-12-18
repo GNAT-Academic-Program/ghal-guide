@@ -8,7 +8,7 @@ In C, portability usually means a struct of function pointers, which costs an in
 
 You do not need a board to start. The tour runs the real I²C and sensor code on your PC against a simulated bus. One command builds everything and prints output in seconds. The same six source files then build for a Nucleo-G431KB unchanged.
 
-**Status.** GHAL comes from the GNAT Academic Program at AdaCore. It supports two STM32 boards, the Nucleo-G431KB and the STM32F746G-DISCO, with a RISC-V port in progress. Drivers are blocking and polled. There are no interrupt-driven or DMA transfers yet. The toolchain is the free FSF GNAT compiler, installed by [Alire](https://alire.ada.dev/), the Ada package manager.
+**Status.** GHAL comes from the GNAT Academic Program at AdaCore. It supports two STM32 boards, the Nucleo-G431KB and the STM32F746G-DISCO, with a RISC-V port in progress. Drivers are blocking and polled. There are no interrupt-driven or DMA transfers yet. The toolchain is the free FSF GNAT compiler, installed by [Alire](https://alire.ada.dev/), the Ada package manager. Underneath sits GNAT’s Ravenscar runtime, the restricted tasking profile defined in the Ada standard and used in certified avionics and space software. It is not a hobby library.
 
 **Who this is for.** You have programmed in C, Java, C#, Python or similar. No Ada is assumed.
 
@@ -36,8 +36,8 @@ The tour explains each construct when it first appears. This is the cheat sheet.
 | `X'Image`, `X'Access` | `printf("%d", x)`, `&x` | Attributes hang off a name with a tick. |
 | `(Temp_En => 1, others => <>)` | Designated initializer | `others => <>` means "defaults for the rest". |
 | `type Sensor is limited private;` | Opaque struct you cannot copy | Clients cannot see inside or assign it. |
-| `delay 0.5;` | `HAL_Delay` | Provided by the runtime, timed by SysTick on the board. |
-| the runtime | crt0, `SystemInit`, vector table and a libc subset in one library | Chosen as a crate. See [Clocks, startup and the runtime](#clocks-startup-and-the-runtime). |
+| `delay 0.5;` | `HAL_Delay` | A language feature. The Ravenscar runtime owns SysTick to serve it. |
+| the runtime | crt0, `SystemInit`, vector table and a libc subset in one library | Here, GNAT’s implementation of the Ravenscar profile from Annex D of the Ada standard. Chosen as a crate. See [Clocks, startup and the runtime](#clocks-startup-and-the-runtime). |
 
 Ada is case-insensitive. Arrays index with parentheses. Blocks end with `end` and the name they close.
 
@@ -61,7 +61,9 @@ end Blink;
 ```
 
 
-The two `with` clauses import the `Board` and `Gpio` packages. A parameterless `procedure` is the program. `Board.Initialize` prepares the hardware once. The loop calls `Gpio.Toggle` with the pin the board names `Board.Led`. The delay is in seconds, implemented by the runtime with SysTick.
+The two `with` clauses import the `Board` and `Gpio` packages. A parameterless `procedure` is the program. `Board.Initialize` prepares the hardware once. The loop calls `Gpio.Toggle` with the pin the board names `Board.Led`. The delay is in seconds.
+
+If you are wondering who implements that delay on a bare chip: the runtime does, and it takes SysTick for the purpose. That runtime is not a convenience library someone pushed to GitHub. It is GNAT’s implementation of the Ravenscar profile, a restricted tasking model written into the Ada standard and used in certified avionics and space software because it is small enough to review line by line. [More on what it owns and why](#clocks-startup-and-the-runtime).
 
 On the Nucleo-G431KB, the [pin map](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board_gpio.ads#L9-L12) assigns the green LED to PB8. Move the LED on a custom board and only that assignment changes.
 
