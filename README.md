@@ -6,6 +6,8 @@
 
 In C, portability usually means a struct of function pointers, which costs an indirect call per operation, or a pile of `#ifdef`s, which does not compose. GHAL uses Ada generics. A driver declares the operations it needs and a board supplies them. The connection is made at compile time, so the public call `Gpio.Toggle` compiles to [one branch instruction](#what-survives-compilation) into the MCU driver. The complete temperature monitor built here, runtime included, links to about 22 KB on a Cortex-M4.
 
+The tour builds a temperature monitor around a **BMP390**, a Bosch pressure and temperature sensor sold on breakout boards for a few dollars. It talks I²C and sits at address 0x77 or 0x76 depending on a solder jumper. We use only its thermometer. Six programs take the monitor from a blinking LED to two sensors sharing one bus.
+
 You do not need a board to start. The tour runs the real I²C and sensor code on your PC against a simulated bus. One command builds everything and prints output in seconds. The same six source files then build for a Nucleo-G431KB unchanged.
 
 **Status.** GHAL comes from the GNAT Academic Program at AdaCore. It supports two STM32 boards, the Nucleo-G431KB and the STM32F746G-DISCO, with a RISC-V port in progress. Drivers are blocking and polled. There are no interrupt-driven or DMA transfers yet. The toolchain is the free FSF GNAT compiler, installed by [Alire](https://alire.ada.dev/), the Ada package manager. Underneath sits GNAT’s Jorvik runtime, the Ada 2022 successor to the Ravenscar profile, a restricted tasking model defined in the Ada standard and used in certified avionics and space software. It is not a hobby library.
@@ -43,7 +45,7 @@ Ada is case-insensitive. Arrays index with parentheses. Blocks end with `end` an
 
 ## Blink an LED
 
-The monitor reads a **BMP390**, a Bosch pressure and temperature sensor found on breakout boards for a few dollars. It talks I²C, sits at address 0x77 or 0x76 depending on a solder jumper, and we will use only its thermometer. The monitor will eventually sample it every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.
+The monitor will eventually sample the sensor every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.
 
 
 ```ada
