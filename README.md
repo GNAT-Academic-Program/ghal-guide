@@ -449,7 +449,7 @@ That ends the tour on the PC. With a board, the next section flashes the same pr
 
 **What you need.** The [Nucleo-G431KB](https://www.st.com/en/evaluation-tools/nucleo-g431kb.html) is a development board from STMicroelectronics, sold by ST, Mouser, DigiKey and Farnell for about ten dollars. It is the size of an Arduino Nano. The chip on it, an STM32G431KB, is a 32-bit Arm Cortex-M4 microcontroller with 128 KB of flash and 32 KB of RAM. If your reference point is a Raspberry Pi, this is a different kind of machine: no operating system, no Linux, no shell. Your program is the only thing running. It starts at reset and keeps the whole chip to itself.
 
-The board includes an ST-LINK, a debugger and programmer, on the same PCB. One USB cable powers the board, flashes it and carries a serial port back to your PC. Nothing else is required for the first two steps. For the rest you need a BMP390 breakout, about ten dollars from Adafruit or similar, and a few jumper wires. To flash you need [probe-rs](https://probe.rs/), a free tool installed with one command from its site. On Linux, follow its udev rules note once so the ST-LINK is accessible without root.
+The board includes an ST-LINK, a debugger and programmer, on the same PCB. One USB cable powers the board, flashes it and carries a serial port back to your PC. Nothing else is required for the first two steps. For the rest you need a BMP390 breakout, about ten dollars from Adafruit or similar, and a few jumper wires. To flash and debug you need [OpenOCD](https://openocd.org/). It is in every Linux distribution, `sudo apt install openocd` on Debian and Ubuntu, and in Homebrew. The same tool serves the DISCO and the NEORV32 softcore later in this guide. On Linux, install the udev rules it ships so the ST-LINK is accessible without root.
 
 Use the same six source files from [ghal-tour.zip](ghal-tour.zip).
 
@@ -462,13 +462,27 @@ cd ../nucleo
 alr build
 ```
 
-Alire resolves `nucleo_g431kb`, its STM32G431 crate, the bare-metal runtime and the ARM cross compiler. Accept the download. The build puts one image per step in `bin/`. Flash through ST-LINK with probe-rs. This replaces the current firmware.
+Alire resolves `nucleo_g431kb`, its STM32G431 crate, the bare-metal runtime and the ARM cross compiler. Accept the download. The build puts one image per step in `bin/`. Flash through ST-LINK with OpenOCD. This replaces the current firmware.
 
 ```bash
-probe-rs run --chip STM32G431KBTx bin/blink
+openocd -f board/st_nucleo_g4.cfg -c "program bin/blink verify reset exit"
 ```
 
 Look for a one-second blink cycle. Repeat with `bin/console` and open the ST-LINK serial port at 115200 baud, 8N1.
+
+**Debug.** The same ST-LINK is a debugger. Leave `openocd -f board/st_nucleo_g4.cfg` running in one terminal as a GDB server. In another, start GNAT’s GDB, which understands Ada, on the image you flashed.
+
+```bash
+alr exec -- arm-eabi-gdb bin/probe
+(gdb) target extended-remote :3333
+(gdb) monitor reset halt
+(gdb) break probe.adb:11
+(gdb) continue
+(gdb) next
+(gdb) print found
+```
+
+probe-rs also flashes and debugs the two STM32 boards, with `probe-rs run --chip STM32G431KBTx bin/blink`, but has no target for the NEORV32.
 
 ### Connect the BMP390
 
