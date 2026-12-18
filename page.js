@@ -31,3 +31,8 @@ for(const button of document.querySelectorAll('.copy')){
  setTimeout(()=>button.textContent='copy',1800);
  };
 }
+const theme=el('theme'),root=document.documentElement;
+function setTheme(t,store){root.dataset.theme=t;if(store)localStorage.setItem('theme',t);theme.setAttribute('aria-label',`Switch to ${t==='dark'?'light':'dark'} theme`)}
+setTheme(root.dataset.theme,false);
+theme.onclick=()=>setTheme(root.dataset.theme==='dark'?'light':'dark',true);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',e=>{if(!localStorage.getItem('theme'))setTheme(e.matches?'dark':'light',false)});

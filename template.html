@@ -6,11 +6,13 @@
 <meta name="description" content="GHAL, a generic hardware abstraction layer for bare-metal Ada, explained for people who know C. Build a temperature monitor in six runnable programs on a PC or Nucleo-G431KB, then see what the compiler produced.">
 <title>GHAL · Generic Hardware Abstraction Layer for Ada</title>
 <style>@@CSS@@</style>
+<script>(()=>{const s=localStorage.getItem("theme");document.documentElement.dataset.theme=s||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")})()</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="shell">
-<header><a class="logo" href="#what-is-ghal"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M2 7h8l6 10h16M2 27h8l6-10M21 5h10v6M21 29h10v-6"/><g fill="#b37816"><circle cx="3" cy="7" r="3"/><circle cx="3" cy="27" r="3"/><circle cx="31" cy="17" r="3"/></g></svg>GHAL</a>
+<header><div class="bar"><a class="logo" href="#what-is-ghal"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" d="M2 7h8l6 10h16M2 27h8l6-10M21 5h10v6M21 29h10v-6"/><g fill="#b37816"><circle cx="3" cy="7" r="3"/><circle cx="3" cy="27" r="3"/><circle cx="31" cy="17" r="3"/></g></svg>GHAL</a>
+<button id="theme" aria-label="Switch to dark theme" title="Switch theme"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg></button></div>
 <button id="menu" aria-controls="nav" aria-expanded="false">Contents</button>
 <nav id="nav" aria-label="Guide">@@TOC@@
 <a class="git" href="https://github.com/GNAT-Academic-Program">GitHub ↗</a></nav></header>
