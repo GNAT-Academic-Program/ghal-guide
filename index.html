@@ -227,7 +227,7 @@ summary:hover{background:#eaf4f0}
 </table></div>
 <p>Ada is case-insensitive. Arrays index with parentheses. Blocks end with <code>end</code> and the name they close.</p>
 <h2 class="first" id="blink-an-led"><span class="step">Step 01 / 06</span>Blink an LED</h2>
-<p>The monitor will eventually sample the sensor every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.</p>
+<p>The monitor will eventually sample the BMP390 temperature sensor every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.</p>
 <div class="listing"><div class="cap"><span>../src/blink.adb</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="kn">with</span> <span class="n">Board</span><span class="p">;</span>
 <span class="kn">with</span> <span class="n">Gpio</span><span class="p">;</span>
 

@@ -45,7 +45,7 @@ Ada is case-insensitive. Arrays index with parentheses. Blocks end with `end` an
 
 ## Blink an LED
 
-The monitor will eventually sample the sensor every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.
+The monitor will eventually sample the BMP390 temperature sensor every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.
 
 
 ```ada
