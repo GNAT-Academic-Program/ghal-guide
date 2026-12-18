@@ -485,20 +485,6 @@ picocom -b 115200 /dev/ttyACM0
 
 115200 is the speed in bits per second, matching what `Board_Log` configured. The other settings, 8 data bits, no parity, one stop bit, are every terminal’s defaults. Expect two `tick` lines per second.
 
-**Debug.** The same ST-LINK is a debugger. Leave `openocd -f board/st_nucleo_g4.cfg` running in one terminal as a GDB server. In another, start GNAT’s GDB, which understands Ada, on the image you flashed.
-
-```bash
-alr exec -- arm-eabi-gdb bin/probe
-(gdb) target extended-remote :3333
-(gdb) monitor reset halt
-(gdb) break probe.adb:11
-(gdb) continue
-(gdb) next
-(gdb) print found
-```
-
-probe-rs works too: `probe-rs run --chip STM32G431KBTx bin/blink`.
-
 ### Connect the BMP390
 
 Disconnect power before wiring. Use a 3.3 V breakout set to I²C mode, and check its address straps and the pull-ups on SDA and SCL. The [pin definitions](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board_gpio.ads#L30-L34) and the schematic locate the signals.
@@ -883,6 +869,20 @@ spi_generic = { path = "../spi_generic" }
 ```
 
 Change the dummy byte in `src/spi_data.adb` from `16#FF#` to `16#00#` and `alr run` again. The SPI check fails. Restore it and the pin when done. When changing a generic formal, enumerate every instantiation: board crates, nested generic bodies, examples and proof harnesses. A new mandatory formal breaks all of them.
+
+### Debug on the board
+
+The ST-LINK is also a debugger. Leave `openocd -f board/st_nucleo_g4.cfg` running in one terminal as a GDB server. In another, start GNAT’s GDB, which understands Ada, on the image you flashed.
+
+```bash
+alr exec -- arm-eabi-gdb bin/probe
+(gdb) target extended-remote :3333
+(gdb) monitor reset halt
+(gdb) break probe.adb:11
+(gdb) continue
+(gdb) next
+(gdb) print found
+```
 
 ### A first contribution
 

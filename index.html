@@ -587,15 +587,6 @@ alr<span class="w"> </span>build</code></pre></div>
 <p>Look for a one-second blink cycle. Repeat with <code>bin/console</code>. Its <code>tick</code> lines leave the G431 on USART2, a serial port. The ST-LINK chip forwards them over the USB cable, and your PC sees a serial device: <code>/dev/ttyACM0</code> on Linux, <code>/dev/cu.usbmodem*</code> on macOS. Open it with any serial terminal.</p>
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code>picocom<span class="w"> </span>-b<span class="w"> </span><span class="m">115200</span><span class="w"> </span>/dev/ttyACM0</code></pre></div>
 <p>115200 is the speed in bits per second, matching what <code>Board_Log</code> configured. The other settings, 8 data bits, no parity, one stop bit, are every terminal’s defaults. Expect two <code>tick</code> lines per second.</p>
-<p><strong>Debug.</strong> The same ST-LINK is a debugger. Leave <code>openocd -f board/st_nucleo_g4.cfg</code> running in one terminal as a GDB server. In another, start GNAT’s GDB, which understands Ada, on the image you flashed.</p>
-<div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code>alr<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--<span class="w"> </span>arm-eabi-gdb<span class="w"> </span>bin/probe
-<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>target<span class="w"> </span>extended-remote<span class="w"> </span>:3333
-<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>monitor<span class="w"> </span>reset<span class="w"> </span>halt
-<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span><span class="k">break</span><span class="w"> </span>probe.adb:11
-<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span><span class="k">continue</span>
-<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>next
-<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>print<span class="w"> </span>found</code></pre></div>
-<p>probe-rs works too: <code>probe-rs run --chip STM32G431KBTx bin/blink</code>.</p>
 <h3 id="connect-the-bmp390">Connect the BMP390</h3>
 <p>Disconnect power before wiring. Use a 3.3 V breakout set to I²C mode, and check its address straps and the pull-ups on SDA and SCL. The <a href="https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board_gpio.ads#L30-L34">pin definitions</a> and the schematic locate the signals.</p>
 <div class="table"><table>
@@ -1289,6 +1280,15 @@ PASS  framebuffer swaps, one reload per update, async wait
 <p>In <code>demo/</code>, run <code>alr run</code> for a passing baseline and <code>alr pin</code> to see the vendored sources. To work on <code>spi_generic</code>, point its pin at your checkout in <code>demo/alire.toml</code>.</p>
 <div class="listing"><div class="cap"><span>alire.toml</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="n">spi_generic</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="n">path</span><span class="w"> </span><span class="p">=</span><span class="w"> </span><span class="s2">&quot;../spi_generic&quot;</span><span class="w"> </span><span class="p">}</span></code></pre></div>
 <p>Change the dummy byte in <code>src/spi_data.adb</code> from <code>16#FF#</code> to <code>16#00#</code> and <code>alr run</code> again. The SPI check fails. Restore it and the pin when done. When changing a generic formal, enumerate every instantiation: board crates, nested generic bodies, examples and proof harnesses. A new mandatory formal breaks all of them.</p>
+<h3 id="debug-on-the-board">Debug on the board</h3>
+<p>The ST-LINK is also a debugger. Leave <code>openocd -f board/st_nucleo_g4.cfg</code> running in one terminal as a GDB server. In another, start GNAT’s GDB, which understands Ada, on the image you flashed.</p>
+<div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code>alr<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>--<span class="w"> </span>arm-eabi-gdb<span class="w"> </span>bin/probe
+<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>target<span class="w"> </span>extended-remote<span class="w"> </span>:3333
+<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>monitor<span class="w"> </span>reset<span class="w"> </span>halt
+<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span><span class="k">break</span><span class="w"> </span>probe.adb:11
+<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span><span class="k">continue</span>
+<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>next
+<span class="o">(</span>gdb<span class="o">)</span><span class="w"> </span>print<span class="w"> </span>found</code></pre></div>
 <h3 id="a-first-contribution">A first contribution</h3>
 <p>The <a href="https://github.com/GNAT-Academic-Program/spi_generic/blob/4644f66d5de5db216fc264abbc36ae53ad56244e/src/spi_data.adb">SPI read loop</a> always sends 0xFF. Add an overload taking a fill byte, with the original delegating 0xFF. Extend <code>check_spi.adb</code> first with a read expecting 0x00. Check empty, single-byte and non-one-based buffers. On the board, capture SCK, MOSI, MISO and CS for both cases and include the trace and a code-size comparison in the change.</p>
 <p>With any change, name the affected crates and instances, include a repeatable test, the compiler and profile, and the clock configuration for timing-sensitive work. For SPARK changes, report the instance analyzed, what was proved and what remains.</p>
