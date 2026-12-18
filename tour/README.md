@@ -15,8 +15,8 @@ Stop with Ctrl+C. Run the next program from the same folder. The PC build substi
 | `alr run console` | One tick per toggle |
 | `alr run probe` | ACK at 0x77 |
 | `alr run chip_id` | Chip ID 0x00000060 |
-| `alr run temperature` | 25 °C |
-| `alr run shared_bus` | 25 and 26 °C |
+| `alr run temperature` | ` 25 C` |
+| `alr run shared_bus` | `Inlet  25 C` and `Outlet 26 C` |
 | `SENSOR=absent alr run probe` | No ACK |
 | `SENSOR=other alr run chip_id` | Chip ID 0x00000042 |
 | `SENSOR=other alr run temperature` | Device rejected before configuration |

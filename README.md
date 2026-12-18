@@ -2,13 +2,46 @@
 
 ## What is GHAL?
 
-**GHAL (Generic Hardware Abstraction Layer)** is an Ada framework for building bare-metal systems from reusable components. Each component declares the operations it needs. Ada generics let you supply a different implementation for each board.
+**GHAL (Generic Hardware Abstraction Layer)** is a set of Ada components for building bare-metal firmware that you can move between boards. A sensor driver written against GHAL does not know which microcontroller it runs on. The board says which hardware controller is behind each name, and the compiler connects the two.
 
-Take a temperature monitor. If you move it from an STM32G431 to an STM32F746, the sensor still has the same registers and the same calibration formula. The code that reads the sensor should move with it, unchanged.
+If you have written C for a microcontroller, you know the two usual ways to get portability. A struct of function pointers costs an indirect call on every operation. A pile of `#ifdef`s does not compose. GHAL uses Ada generics instead: a driver declares the operations it needs, and a board supplies them. The connection is made at compile time, so the public call `Gpio.Toggle` compiles to [one branch instruction](#what-survives-compilation) into the MCU driver. The complete temperature monitor you will build here, runtime included, links to about 22 KB of code on a Cortex-M4.
 
-We’ll build that monitor, starting with a blinking LED. By the end, two sensors will share a bus. Then we’ll follow one reading back through the Ada packages to the hardware.
+You do not need a board to start. The tour runs the real I²C and sensor code on your PC against a simulated bus. One command builds everything and shows the output in seconds. The same six source files then build for a Nucleo-G431KB without change.
 
-[Start the tour](#blink-an-led) · [See the architecture](#inside-the-board) · [Contribute](#working-on-ghal)
+**Where the project stands.** GHAL comes from the GNAT Academic Program at AdaCore. Today it supports two STM32 boards, the Nucleo-G431KB and the STM32F746G-DISCO, with a RISC-V port in progress. The drivers are blocking and polled. There are no interrupt-driven or DMA transfers yet. The toolchain is the free FSF GNAT compiler, installed by [Alire](https://alire.ada.dev/), the Ada package manager. Everything is open source.
+
+**Who this guide is for.** You have programmed in C, Java, C#, Python or something similar. You know what a register and a bus are, or are willing to find out. No Ada is assumed. The guide has three parts.
+
+| Part | Read it if | Length |
+| --- | --- | --- |
+| **Guided tour** | You want to see GHAL work. Six programs, from a blinking LED to two sensors sharing one bus. | About an hour |
+| **Inside GHAL** | You want to know what the compiler did, how a board binds a controller to a name, and where the clocks come from. | Reference manual territory |
+| **Contribute** | You want to write a driver, port a board or change the framework. | For Ada developers |
+
+[Start the tour](#blink-an-led) · [See what the compiler produced](#what-survives-compilation) · [Contribute](#working-on-ghal)
+
+## Ada for people who know C
+
+The tour explains each Ada construct when it first appears. This table is the cheat sheet. Come back to it when a line looks strange.
+
+| You will see | Closest thing in C | What is different |
+| --- | --- | --- |
+| `with Board;` | `#include "board.h"` | Imports a compiled package, not text. There is no preprocessor. |
+| `package` spec and body | `.h` and `.c` pair | The spec is checked against the body. A client sees only the spec. |
+| `generic ... package X` | A template, or a macro-generated module | Parameters can be types, values, procedures or whole packages. Expanded at compile time. |
+| `package BMP is new BMP390 (Bus => Board.I2C_1);` | Instantiating a template | Produces a new package named `BMP`. Read it right to left. |
+| `16#77#` | `0x77` | Base, then digits between `#`. |
+| `Storage_Array`, `Storage_Element` | `uint8_t[]`, `uint8_t` | Ada's name for raw bytes. Arrays know their own bounds. |
+| `[1 => 16#00#]` | `{0x00}` | An array literal with explicit index. Ada 2022 uses square brackets. |
+| `Id (1)` | `id[0]` | Parentheses index arrays. Bounds are whatever you declared. |
+| `X'Image`, `X'Access` | `printf("%d", x)`, `&x` | Attributes hang off a name with a tick. |
+| `(Temp_En => 1, others => <>)` | A designated initializer | `others => <>` means "leave the rest at their defaults". |
+| `type Sensor is limited private;` | An opaque struct you cannot copy | Clients cannot see inside or assign it. |
+| `delay 0.5;` | `sleep`, `HAL_Delay` | Provided by the runtime, timed by SysTick on the board. |
+| the runtime | crt0, `SystemInit`, the vector table and a libc subset in one library | Chosen as a crate. See [Clocks, startup and the runtime](#clocks-startup-and-the-runtime). |
+| `pragma Assert`, exceptions | `assert`, no equivalent | On a bare-metal runtime an unhandled exception stops the program. |
+
+Casing is a convention. Ada is case-insensitive, and `Board.I2C_1` is the same name as `board.i2c_1`. Statements end with a semicolon. Blocks end with `end` and the name they close.
 
 ## Blink an LED
 
@@ -30,7 +63,7 @@ end Blink;
 ```
 
 
-The two `with` clauses make the `Board` and `Gpio` packages available. `Board.Initialize` prepares the hardware once. The loop then calls `Gpio.Toggle` with the pin that the board names `Board.Led`.
+The two `with` clauses import the `Board` and `Gpio` packages. A `procedure` with no parameters is the program. `Board.Initialize` prepares the hardware once. The loop then calls `Gpio.Toggle` with the pin that the board names `Board.Led`. The `delay` is in seconds. On the board, the runtime implements it with the SysTick timer.
 
 On the Nucleo-G431KB, the [pin map](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board_gpio.ads#L9-L12) assigns the green LED to PB8. Move the LED to another pin on a custom board and only that assignment needs to change, provided the new pin supports the same output configuration.
 
@@ -43,7 +76,7 @@ cd tour/pc
 alr run blink
 ```
 
-On the first run, accept Alire’s offer to set up the native toolchain. Alire reads `alire.toml`, resolves the dependencies, builds the programs and launches `blink`. The first download can take a while. Two upstream crates also declare GNATprove as a dependency, so Alire fetches it even for this example.
+On the first run, accept Alire’s offer to set up the native toolchain. Alire reads `alire.toml`, resolves the dependencies, builds the programs and launches `blink`. Expect a long first download. Besides the compiler, two upstream crates still list the GNATprove prover as a dependency, so Alire fetches it even for this example. That is a [known issue](#known-issues), not something you need.
 
 The simulated board prints `LED on` and `LED off`. Stop with **Ctrl+C**. Stay in `tour/pc` for the next five steps. Run `alr run --list` to see the six executables.
 
@@ -97,11 +130,11 @@ The same [Debug_Generic body](https://github.com/GNAT-Academic-Program/debug_gen
 
 ## Probe the bus
 
-I²C lets several chips share two signals, a data line and a clock line. The controller begins by sending an address. A chip that recognizes its address can acknowledge it. Let’s look for that acknowledgement before trying to read anything.
+I²C is a two-wire bus. Several chips share one data line and one clock line, like a tiny network where every chip has a seven-bit address. The controller begins every transaction by sending an address. A chip that recognizes its address pulls the data line low for one clock. That is the acknowledgement, or ACK. Let’s look for it before trying to read anything.
 
 The BMP390 in this example uses the seven-bit address `0x77`. Ada writes hexadecimal literals as `16#77#`. Pass the address as is. The controller handles the read/write bit.
 
-Declare `Found : Boolean;` between `procedure Probe is` and `begin`. Replace the line that prints `tick` with this test.
+Declare `Found : Boolean;` between `procedure Probe is` and `begin`. Local variables go in that slot, before the body. Replace the line that prints `tick` with this test.
 
 ```ada
 Board.I2C_1.Probe (16#77#, Found);
@@ -111,6 +144,8 @@ else
    Debug.Put_Line ("No ACK at 0x77");
 end if;
 ```
+
+`Board.I2C_1` is a package, not an object. It stands for one physical bus on this board. `Probe` writes its answer into `Found`, which is why the variable is passed as an argument rather than returned.
 
 <details>
 <summary>Full program · ../src/probe.adb</summary>
@@ -162,14 +197,14 @@ The BMP390 has a read-only identifier at register `0x00`. The expected byte is `
 | `0x00` | Register inside that chip | The chip selects a register. |
 | `0x60` | Register contents | The application checks the identity. |
 
-Add `with System.Storage_Elements; use System.Storage_Elements;` to access Ada’s storage arrays. Declare `Id : Storage_Array (1 .. 1);` alongside `Found`. In the successful branch of the probe, replace the ACK message with two lines.
+Bytes on the bus are `Storage_Element`s and a buffer of them is a `Storage_Array`, Ada’s `uint8_t[]`. Add `with System.Storage_Elements; use System.Storage_Elements;` to bring those names into scope. Declare `Id : Storage_Array (1 .. 1);` alongside `Found`. That is a one-byte array whose only index is 1. In the successful branch of the probe, replace the ACK message with two lines.
 
 ```ada
 Board.I2C_1.Write_Read (16#77#, [1 => 16#00#], Id);
 Debug.Put_Line ("Chip ID " & Debug.Hex (Natural (Id (1))));
 ```
 
-The second argument is a one-byte array. Its element at index 1 contains the register number. The last argument is the receive buffer. Its length tells the bus how many bytes to read.
+The second argument is an array literal with one element, the register number, at index 1. The last argument is the receive buffer. Its length tells the bus how many bytes to read. `&` concatenates strings.
 
 <details>
 <summary>Full program · ../src/chip_id.adb</summary>
@@ -206,7 +241,7 @@ end Chip_Id;
 alr run chip_id
 ```
 
-Look for `Chip ID 0x00000060`. The formatter prints eight hex digits even though the transfer returned one byte.
+Look for `Chip ID 0x00000060`. The formatter always prints eight hex digits.
 
 **Try a different chip at the same address.** In a POSIX shell, run these separately, stopping each with Ctrl+C.
 
@@ -230,7 +265,7 @@ with Board;
 package BMP is new BMP390 (Bus => Board.I2C_1);
 ```
 
-Read the declaration from right to left. `Board.I2C_1` supplies the bus required by `BMP390`. The resulting package is called `BMP`. Ada calls this **generic instantiation**. It gives the application a package with operations such as `BMP.Open` and `BMP.Read_Temperature`.
+Read the declaration from right to left. `Board.I2C_1` supplies the bus required by `BMP390`. The resulting package is called `BMP`. Ada calls this **generic instantiation**. If you know C++ templates, `BMP390` is a template whose parameter is a whole module rather than a type. The instantiation gives the application a package with operations such as `BMP.Open` and `BMP.Read_Temperature`, compiled for this bus and no other.
 
 Add `with BMP;` to the main program. We need a sensor object to retain the calibration, a variable for the result and a configuration that enables temperature measurements.
 
@@ -241,17 +276,19 @@ Settings : constant BMP.Pwr_Control :=
   (Temp_En => 1, Modee => BMP.Normal, others => <>);
 ```
 
-`Modee` is the field name in this [version of the driver](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.ads). The other fields take their default values. Step 5 moves the probe and ID check into a function called `Identify`. Its argument uses the seven-bit address type from `I2C_Types`, so add `with I2C_Types;` as well. Once the ID matches, open the sensor once and sample it in the loop.
+`Pwr_Control` is a record that mirrors the chip’s power-control register bit for bit. `Modee` is the field name in this [version of the driver](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.ads). The other fields take their default values. Step 5 moves the probe and ID check into a function called `Identify`. Its argument uses the seven-bit address type from `I2C_Types`, so add `with I2C_Types;` as well. Once the ID matches, open the sensor once and sample it in the loop.
 
 ```ada
 BMP.Open (Sensor, 16#77#, Settings);
 loop
    Gpio.Toggle (Board.Led);
    BMP.Read_Temperature (Sensor, Temp_C);
-   Debug.Put_Line (Temp_C'Image & " C");
+   Debug.Put_Line (Debug.Img (Integer (Temp_C)) & " C");
    delay 0.5;
 end loop;
 ```
+
+The driver returns a `Float`. We print whole degrees. `Integer (Temp_C)` is an explicit conversion. Ada does not convert between numeric types on its own.
 
 <details>
 <summary>Full program · ../src/temperature.adb</summary>
@@ -291,7 +328,7 @@ begin
       loop
          Gpio.Toggle (Board.Led);
          BMP.Read_Temperature (Sensor, Temp_C);
-         Debug.Put_Line (Temp_C'Image & " C");
+         Debug.Put_Line (Debug.Img (Integer (Temp_C)) & " C");
          delay 0.5;
       end loop;
    else
@@ -310,7 +347,7 @@ end Temperature;
 alr run temperature
 ```
 
-On the PC, `2.50000E+01 C` is 25 °C. The simulated board supplied **bytes**. The actual driver read five calibration bytes in `Open`, assembled the sample from three bytes and computed the temperature. The PC simulation models only the transfers used here. It makes no predictions about conversion latency or electrical behavior.
+On the PC, look for ` 25 C`. The simulated board supplied **bytes**. The actual driver read five calibration bytes in `Open`, assembled the sample from three bytes and computed the temperature. The PC simulation models only the transfers used here. It makes no predictions about conversion latency or electrical behavior.
 
 **Try it.** Start with `SENSOR=other alr run temperature`. You should see the unexpected ID and a diagnostic instead of a temperature. The application has enough information to leave the unknown chip alone.
 
@@ -333,9 +370,9 @@ BMP.Open (Outlet, 16#76#, Settings);
 
 ```ada
 BMP.Read_Temperature (Inlet, Temp_C);
-Debug.Put_Line ("Inlet " & Temp_C'Image & " C");
+Debug.Put_Line ("Inlet " & Debug.Img (Integer (Temp_C)) & " C");
 BMP.Read_Temperature (Outlet, Temp_C);
-Debug.Put_Line ("Outlet" & Temp_C'Image & " C");
+Debug.Put_Line ("Outlet" & Debug.Img (Integer (Temp_C)) & " C");
 ```
 
 <details>
@@ -377,9 +414,9 @@ begin
       loop
          Gpio.Toggle (Board.Led);
          BMP.Read_Temperature (Inlet, Temp_C);
-         Debug.Put_Line ("Inlet " & Temp_C'Image & " C");
+         Debug.Put_Line ("Inlet " & Debug.Img (Integer (Temp_C)) & " C");
          BMP.Read_Temperature (Outlet, Temp_C);
-         Debug.Put_Line ("Outlet" & Temp_C'Image & " C");
+         Debug.Put_Line ("Outlet" & Debug.Img (Integer (Temp_C)) & " C");
          delay 0.5;
       end loop;
    else
@@ -399,8 +436,8 @@ alr run shared_bus
 ```
 
 ```text
-Inlet  2.50000E+01 C
-Outlet 2.60000E+01 C
+Inlet  25 C
+Outlet 26 C
 ```
 
 **Both simulated devices returned the same raw sample.** The second chip differs by one calibration byte in `pc/host/board.adb`. If the driver had put the coefficients in a package variable, opening the outlet would have overwritten the inlet calibration. Both readings would be 26 °C.
@@ -409,11 +446,13 @@ Inspect the private part of [BMP390.Sensor](https://github.com/GNAT-Academic-Pro
 
 What if the two chips have the same fixed address? Two software objects can’t make them separately addressable on the same wires. Put them on different buses, with one driver instance per bus, or select them through a hardware multiplexer.
 
-If you’re staying on the PC, [follow the same transaction into the board package](#inside-the-board). The next section covers physical setup.
+That is the end of the tour on the PC. If you have the board, the next section flashes the same six programs. Otherwise, [see what the compiler made of them](#what-survives-compilation).
 
 ## Run on the Nucleo
 
 Use the same six source files from [ghal-tour.zip](ghal-tour.zip). Start with the Nucleo-G431KB alone. The first two steps need only the board and its USB connection. They establish that you can load firmware and read diagnostics before you add external wiring.
+
+> **Status of this section.** All six firmware images were built and linked while writing this guide. They were not flashed to a board, and no bus timing was measured. The expected behavior below follows from the sources. If what you see differs, [report it](https://github.com/GNAT-Academic-Program).
 
 ### Build and flash
 
@@ -445,13 +484,13 @@ Disconnect power before wiring. Use a 3.3 V-compatible breakout set to I²C mode
 | SCL | PA9 |
 | Address | Select 0x77 for the first sensor and 0x76 for the optional second sensor |
 
-> **Check the G431 revision before relying on bus timing.** The active binding selects I2C2 on PA8/PA9. An older comment in `board.ads` lists PB6/PB7. The [driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L51-L97) also writes the I2C1 clock selector and uses fixed timing fields. Check the [I2C2 clock and SCL](#clocks-and-startup) on the target.
-
 Flash `bin/probe`, `bin/chip_id` and `bin/temperature` in that order. Look for an ACK, ID 0x60 and then a plausible reading. The PC’s 25 °C is a test value. Allow time for the first conversion on hardware. The final image, `bin/shared_bus`, requires two sensors.
+
+If the probe fails with correct wiring, the G431 I²C driver has two [known issues](#known-issues) around clock selection and bus timing. Standard mode at 100 kHz on a short cable is the configuration most likely to work.
 
 ### What changed between the two builds?
 
-Open `pc/alire.toml` and `nucleo/alire.toml` side by side. In Alire, a *crate* is a unit of distribution with its own manifest. The PC crate depends directly on the portable interfaces used by its simulated board. The Nucleo crate starts with one dependency.
+Open `pc/alire.toml` and `nucleo/alire.toml` side by side. In Alire, a *crate* is a unit of distribution with its own manifest, like a Cargo or npm package. The PC crate depends directly on the portable interfaces used by its simulated board. The Nucleo crate starts with one dependency.
 
 ```toml
 [[depends-on]]
@@ -467,6 +506,62 @@ alr with --tree
 Find `i2c_generic` beneath `stm32g431`. On the PC the simulated board provides the low-level I²C operations. On the Nucleo the MCU driver provides them. Both projects compile the same `src/` and `device/` files. Only the PC project includes `pc/host/`.
 
 The tour includes the GHAL crates under `vendor/`. Each application’s `[[pins]]` points Alire at the included revisions. See `SOURCES.md` for the upstream commits. The original [ghal_examples](https://github.com/GNAT-Academic-Program/ghal_examples) project selects the F746 game by default. The tour uses its BMP390 sources directly so the PC build stays independent of that board.
+
+## What survives compilation
+
+Return to the first program. Its `Gpio.Toggle (Board.Led)` call passes through a public interface and a data package before reaching the MCU. In C, three layers of wrappers would be three calls, unless you trusted the optimizer to inline across files. Does the CPU call all three here?
+
+Inspect the actual firmware. From `tour/nucleo`, build the release profile and ask Alire to run the matching ARM tools.
+
+```bash
+alr build --release
+alr exec -- arm-eabi-objdump -d bin/blink > blink.dis
+alr exec -- arm-eabi-size bin/temperature bin/shared_bus
+```
+
+Search `blink.dis` for `<gpio__toggle>:`. With Alire 2.1.1, `gnat_arm_elf` 16.1.0 and `light_tasking_stm32g4xx` 16.1.0, the linked Nucleo image contains this entry point.
+
+```text
+08000fe0 <gpio__toggle>:
+ 8000fe0:  f000 b9b4  b.w  800134c <stm32g431_gpio__driver_toggle>
+```
+
+The public entry point branches straight to the MCU procedure. The intermediate forwarding call disappeared. The branch remains. The reason is that the generic instantiation gave the compiler a statically known target. A struct of function pointers could not have been resolved this way, because the target would only be known at run time. Inlining and link-time optimization can change this result, so check the specific binary you intend to ship.
+
+### How the optimization level changes the result
+
+The source call path for [Gpio.Set](https://github.com/GNAT-Academic-Program/gpio_generic/blob/c254654b8fab0eff575e863aa3499523e6cb084a/src/gpio_interface.adb) is `Gpio.Set`, [Gpio_Data.Set](https://github.com/GNAT-Academic-Program/gpio_generic/blob/c254654b8fab0eff575e863aa3499523e6cb084a/src/gpio_data.adb), then `STM32G431_GPIO.Driver_Set`. The middle procedure simply forwards its argument.
+
+The following reference listings come from compiling the [actual G431 GPIO instance](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/gpio/gpio.ads) to Cortex-M4 Thumb assembly with Debian GNAT 14.2, `arm-linux-gnueabihf-gcc-14`, soft-float, no PIC or PIE. This is a compilation experiment on one unit, before linking.
+
+| Optimization | Body of the public `Gpio.Set` | Intermediate `Data.Set` |
+| --- | --- | --- |
+| `-O0` | Stack frame and a call to `gpio__data__setX` | Separate procedure calling the MCU driver |
+| `-Os` | One direct branch to the MCU driver | Eliminated |
+| `-O2` | One direct branch to the MCU driver | Eliminated |
+
+At `-Os`, the executable instructions at the public entry point reduce to the following.
+
+```text
+gpio__set:
+    b    stm32g431_gpio__driver_set
+```
+
+All five GPIO entry points showed the same pattern in this build. Whether a caller can also eliminate that final branch depends on visibility and optimization across units.
+
+The three GPIO listings and the board listing are under `demo/assembly/` in the [host-test archive](ghal-host-test.zip). These are separate compiler experiments. Use the linked image above to assess the Alire release build.
+
+### A call that still has work to do
+
+Compare that forwarding procedure to the monitor’s register read. In the G431 board assembly at `-Os`, `instances__i2c_1__write_read` calls the I2C2 driver’s `Begin_Write`, `Send`, `Begin_Read` and `Recv` directly. The loops and checks still do useful work. Knowing which procedure to call at compile time does not eliminate the transaction itself.
+
+### Per-instance cost
+
+Start with the two programs from steps 5 and 6. In the release build above, `arm-eabi-size` reports 22,180 and 22,192 bytes of text respectively. Both have 580 bytes of data and 8,456 bytes of BSS. The second program adds another sensor record and changes the application logic. It still uses one driver instance. These totals omit live stack usage and cannot tell you the size of a sensor record.
+
+A second instance can introduce both code and state. Two framebuffers need distinct layer state. Two identical buffer-copy loops may be shareable. Measure these separately.
+
+Build the same application with one and two **used** instances. Keep the target, checks, optimization, linker garbage collection and LTO settings fixed. Compare the link maps for text, read-only data, initialized state and zero-initialized state. If large identical bodies survive, move the common algorithm to a non-generic package and keep only the parameter-dependent work in the generic.
 
 ## Inside the board
 
@@ -505,6 +600,8 @@ package I2C_2_HW is new STM32G431_I2C
 ```
 
 This declaration binds `I2C_2_HW` to I2C2 at compile time. At startup, `Board.Initialize` configures [PA8 for SDA and PA9 for SCL](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board_gpio.ads#L30-L34) and opens the bus.
+
+**Where `I2C2_Periph` comes from.** Every STM32 ships with an SVD file, an XML description of every peripheral register, field and reset value, published by the vendor as part of CMSIS. The `stm32g431` crate contains Ada generated from that file by svd2ada. In C you would include `stm32g431xx.h` and get `I2C2->CR1 |= I2C_CR1_PE`. In Ada you get a record type whose layout matches the register block bit for bit, marked volatile, and one object `I2C2_Periph` overlaid at the controller’s base address. `I2C2_Periph.CR1.PE := 1` is a single read-modify-write of the same word. `'Access` takes its address, so the driver instance works on that block and no other. The register block is checked for type, the bit positions come from the vendor, and no cast appears anywhere in the driver.
 
 ### 2. Instantiate the portable interface
 
@@ -584,7 +681,7 @@ end Read_Chip_Id;
 
 You can observe the same calls without a logic analyzer. The [host tests](#host-tests) replace the four primitives with Ada procedures that check the address, length and flags. Compare the printed trace to the table.
 
-The critical detail is `Stop => False` on the write. It keeps the transaction open for the repeated START. The [G431 implementation](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L175-L246) maps `Stop` to the controller’s `AUTOEND` bit. A port to another MCU can implement that decision differently without changing the transaction or the sensor driver.
+The critical detail is `Stop => False` on the write. It keeps the transaction open for the repeated START, a second START condition without a STOP in between. Most register-based chips require it, because a STOP would reset their register pointer. The [G431 implementation](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L175-L246) maps `Stop` to the controller’s `AUTOEND` bit. A port to another MCU can implement that decision differently without changing the transaction or the sensor driver.
 
 ## Change boards
 
@@ -653,7 +750,15 @@ Look at the `[[depends-on]]` entries first. The Nucleo [manifest](https://github
 
 The same structure scales beyond a single peripheral. The [F746 board](https://github.com/GNAT-Academic-Program/stm32f746g_disco/blob/b6fac4068ff71e25556fc1f6ebc19cd98f0dc7bc/src/instances.ads#L108-L136) combines operations from the display controller and SDRAM into a double-buffered framebuffer. It also instantiates the FT5336 driver over I2C3 and uses that instance to implement the touch interface.
 
-## Clocks and startup
+## Clocks, startup and the runtime
+
+### What the runtime is
+
+A C program on a bare microcontroller still needs code you did not write: the vector table, the reset handler that copies `.data` and zeroes `.bss`, `SystemInit` for the PLL, and whatever part of libc you link. In Ada that bundle is called the **runtime**, and it also implements the language features that need support at run time, such as `delay` and tasking. GNAT ships several runtime profiles per chip. `light` has no tasking, no heap and no exception propagation. `light-tasking`, used here, adds a restricted tasking model in which tasks are static and cannot terminate. The `light_tasking_stm32g4xx` crate is that profile built for the STM32G4 family. It is selected by the board manifest like any other dependency.
+
+This matters for the tour in two places. `delay 0.5` is a runtime service timed by SysTick. And the runtime, not the board, programs the system clock before your first line runs.
+
+### Following one clock
 
 Suppose you connect a logic analyzer to SPI1. The [board requests](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board.adb) a 1 MHz clock. How could a trace at **625 kHz** be correct?
 
@@ -684,7 +789,7 @@ With HSI16 as the source, the configured SYSCLK is 16 MHz ÷ 4 × 40 ÷ 2 = **80
 
 ### The MCU clock tree
 
-[Clock_Tree](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/clock_tree.adb#L24-L161) computes `SYSCLK_Freq` from the Alire-generated `Stm32g431_Config`. It reads the active AHB and APB dividers from RCC and consults the peripheral clock selectors. The package also supplies the per-controller enable and reset procedures.
+[Clock_Tree](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/clock_tree.adb#L24-L161) computes `SYSCLK_Freq` from the Alire-generated `Stm32g431_Config`. It reads the active AHB and APB dividers from RCC, the reset and clock control block, and consults the peripheral clock selectors. The package also supplies the per-controller enable and reset procedures.
 
 For example, `Get_I2C2_Clock` reads `CCIPR1.I2C2SEL` and returns PCLK1, SYSCLK or HSI16 according to the selected source. The board passes that function, `Enable_I2C2` and `Reset_I2C2` to the same driver instance as `I2C2_Periph`. Ada checks the subprogram profiles. Matching each hook to the correct peripheral remains the board author's responsibility.
 
@@ -696,25 +801,21 @@ The [SPI1 declaration](https://github.com/GNAT-Academic-Program/nucleo_g431kb/bl
 Pclk : constant Natural := Get_Clock;
 ```
 
-`To_BR` selects the smallest supported divisor that keeps SCK at or below the requested rate. With an 80 MHz input and `F_1M`, dividing by 64 gives 1.25 MHz. Dividing by 128 gives **625 kHz**, so the driver writes 6 to `CR1.BR`. This is the result of the driver calculation for that input frequency.
+`To_BR` selects the smallest supported divisor that keeps SCK at or below the requested rate. With an 80 MHz input and `F_1M`, dividing by 64 gives 1.25 MHz. Dividing by 128 gives **625 kHz**, so the driver writes 6 to `CR1.BR`. The trace is correct. The request was a ceiling, not a target.
 
-The [USART driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/usart/stm32g431_usart.adb#L75-L106) uses the same mechanism to compute `BRR` for the console. The [G431 I²C driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L51-L97) currently accepts `Get_Clock` but uses fixed timing fields and writes `I2C1SEL` even for the I2C2 instance. Verify the selected kernel clock and SCL on hardware.
-
-### The same contract on the F746
-
-The [DISCO manifest](https://github.com/GNAT-Academic-Program/stm32f746g_disco/blob/b6fac4068ff71e25556fc1f6ebc19cd98f0dc7bc/alire.toml) selects HSI at 16 MHz, PLL M = 16, N = 432 and P = 2 for SYSCLK = 216 MHz. APB1 divides by four. The [F746 clock tree](https://github.com/GNAT-Academic-Program/stm32f746_ghal/blob/a626d28e0727a6fdcb77ac51340f9f82d3ac0c44/src/clock_tree.adb#L120-L126) supplies 54 MHz to both I2C1 and I2C3. [Timing_For](https://github.com/GNAT-Academic-Program/stm32f746_ghal/blob/a626d28e0727a6fdcb77ac51340f9f82d3ac0c44/src/i2c/stm32f746_i2c.adb#L42-L83) supports exactly that kernel frequency in this revision. An apparently valid change to APB1 can therefore invalidate I²C initialization. Follow the clock through to every consumer before changing the board manifest.
-
-The [runtime PLL setup](https://github.com/GNAT-Academic-Program/light-tasking-stm32f746/blob/cac35a99762620f78dffa81400286064a9651d4a/gnat/setup_pll.adb) is a separate compilation unit in a separate crate. It consumes its own generated configuration. For example, the board sets PLL Q for the runtime’s 48 MHz domain while the MCU configuration exposes only the factors needed by its clock calculations.
+The [USART driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/usart/stm32g431_usart.adb#L75-L106) uses the same mechanism to compute `BRR` for the console. The G431 I²C driver does not yet. See [known issues](#known-issues).
 
 ### Board initialization
 
 The runtime establishes the system clock before the application starts. [Board.Initialize](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board.adb) configures the LED, then configures the pins and opens USART2, I2C2 and SPI1 in that order. The generic instances already exist when these operations execute.
 
+The F746 follows the same contract with different numbers. Its [manifest](https://github.com/GNAT-Academic-Program/stm32f746g_disco/blob/b6fac4068ff71e25556fc1f6ebc19cd98f0dc7bc/alire.toml) selects 216 MHz SYSCLK with APB1 divided by four, so the [clock tree](https://github.com/GNAT-Academic-Program/stm32f746_ghal/blob/a626d28e0727a6fdcb77ac51340f9f82d3ac0c44/src/clock_tree.adb#L120-L126) supplies 54 MHz to I2C1 and I2C3, and [Timing_For](https://github.com/GNAT-Academic-Program/stm32f746_ghal/blob/a626d28e0727a6fdcb77ac51340f9f82d3ac0c44/src/i2c/stm32f746_i2c.adb#L42-L83) supports exactly that frequency. Change APB1 and I²C initialization fails. Follow a clock through to every consumer before changing a board manifest.
+
 ## Control and data planes
 
 Why keep a separate `Gpio_Control` package when its only procedure forwards a call to `Driver_Configure`?
 
-GPIO alone hardly justifies it. The reason is consistency across drivers. Every peripheral needs a place to define how it enters a usable state and a place to define what happens on each transfer. On a GPIO pin the distinction costs a few declarations. On a display controller, presenting a frame involves several independently configured layers, a shared reload operation and a synchronization policy.
+GPIO alone does not justify it. The reason is consistency across drivers. Every peripheral needs a place to define how it enters a usable state and a place to define what happens on each transfer. On a GPIO pin the distinction costs a few declarations. On a display controller, presenting a frame involves several independently configured layers, a shared reload operation and a synchronization policy.
 
 ### The four packages
 
@@ -727,7 +828,7 @@ The recurring organization of a GHAL interface is visible in [spi_generic](https
 | `X_Data` | Operations on the payload and the policy for one transfer | Buffer iteration and dummy transmit bytes |
 | `X_Interface` | Public API, internal instantiations and sequencing across the two planes | Open initializes then enables. Reset disables then resets. |
 
-The separation is functional. It implies neither two tasks nor two independent hardware resources. The same hardware register may be involved in both planes. Even the ownership of state varies by driver.
+The separation is functional. It implies neither two tasks nor two independent hardware resources. The same hardware register may be involved in both planes.
 
 ### Where the split earns its keep
 
@@ -743,112 +844,7 @@ The separation is functional. It implies neither two tasks nor two independent h
 
 The split is a convention for the public interface families. A utility such as [Debug_Generic](https://github.com/GNAT-Academic-Program/debug_generic/blob/004456d104a18ce7cac45872ac6f54f66ee10b4c/src/debug_generic.ads) can take a single byte sink. A device driver such as [BMP390](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.ads) can keep its state in a sensor object.
 
-### USART transfer counts
-
-[Board_Log.Write](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/debug/board_log.adb) adapts the console to the single sink required by [Debug_Generic](https://github.com/GNAT-Academic-Program/debug_generic/blob/004456d104a18ce7cac45872ac6f54f66ee10b4c/src/debug_generic.ads). It discards the count returned by `Console.Write`. For a binary protocol, call the console directly and inspect the count. [Usart_Data.Write](https://github.com/GNAT-Academic-Program/usart_generic/blob/460806a100addba9f04d5c9e32ab286b9e98d451/src/usart_data.adb) returns as soon as the driver declines a byte. After a short write, resume at `Buf'First + Written`. Define a deadline for zero progress.
-
-### One primitive, two policies
-
-SPI is full duplex. Each hardware exchange transmits a byte and receives one. The G431 driver [waits for TXE, writes DR, waits for RXNE and reads DR](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/spi/stm32g431_spi.adb#L147-L189). The portable [Spi_Data](https://github.com/GNAT-Academic-Program/spi_generic/blob/4644f66d5de5db216fc264abbc36ae53ad56244e/src/spi_data.adb) decides what to do with the unused direction.
-
-| JEDEC ID read | Bytes clocked out | Bytes clocked in |
-| --- | --- | --- |
-| `Write (Cmd)` | 9F | Discard one byte |
-| `Read (Id)` | FF FF FF | Store three ID bytes |
-
-The device keeps CS asserted across both calls. A driver that deasserts CS after every `Write` would break this command. A device that requires a different dummy byte exposes a separate design question. If that choice varies per device on a shared bus, fixing it in the MCU driver would make the decision at the wrong level.
-
-### Two layers, one display reload
-
-The [framebuffer interface](https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_interface.adb#L6-L30) wires two internal generic instances together. The following associations are the state-sharing part of the `FB_Data` instantiation.
-
-```ada
-Get_Layers => Ctrl.Get_Layers,
-Set_Layer  => Ctrl.Set_Layer
-```
-
-1. [FB_Data.Initialize_Layer](https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_data.adb#L7-L51) reserves two buffers, clears them, installs buffer 0 for display and records buffer 1 as hidden. One 480 × 272 RGB565 layer consumes 522,240 bytes for its two pixel buffers before alignment.
-2. The application renders into the buffer returned by `Get_Hidden_Buffer`. After a swap, it must obtain the current hidden buffer again before drawing.
-3. [FB_Control.Update_Layers](https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_control.adb#L55-L83) programs the new address of every initialized layer and flips each hidden index. It requests one reload after the loop. A reload inside the loop could expose a new game frame with the previous status layer.
-4. Polling mode requests an immediate reload. Interrupt mode requests an asynchronous reload and then waits for completion. The [F746 LTDC implementation](https://github.com/GNAT-Academic-Program/stm32f746_ghal/blob/a626d28e0727a6fdcb77ac51340f9f82d3ac0c44/src/ltdc/stm32f746_ltdc.adb#L305-L318) ties the latter to vertical sync. The [DISCO startup code](https://github.com/GNAT-Academic-Program/stm32f746g_disco/blob/b6fac4068ff71e25556fc1f6ebc19cd98f0dc7bc/src/board.adb#L82-L103) selects polling.
-
-The distinction between staging and committing a group of updates is the reason to keep this policy above the register driver. A single reload groups the changes. An immediate reload alone makes no guarantee about tearing.
-
-### How the pattern extends to Ethernet
-
-This is a design example for a future driver. The repositories covered here do not include a GHAL Ethernet implementation.
-
-A MAC with DMA has at least two kinds of work. **Control** brings up the PHY, negotiates link parameters, configures the MAC, starts and stops queues, and handles recovery. **Data** posts receive buffers, submits transmit descriptors, retrieves frames and reclaims completed buffers.
-
-The hard part is the contract between them. Consider a link reset while DMA owns a transmit descriptor.
-
-| Phase | Control | Data and ownership |
-| --- | --- | --- |
-| Running | Maintain link state | Submission transfers ownership to DMA. Reuse requires completion. |
-| Quiescing | Block new submissions and request a stop | Drain completions. Retain outstanding buffers until DMA access has ended. |
-| Stopped | Confirm the hardware is quiescent or take the documented timeout path | Account for each outstanding descriptor once. Distinguish completed and aborted frames. |
-| Restart | Rebuild queues and restore the negotiated mode | Publish valid RX buffers before allowing new traffic. Reject stale completions. |
-
-The interface has to define when submission becomes unavailable, how callers observe backpressure and who can release each buffer. A timeout by itself does not establish that DMA has stopped. The MCU driver supplies the controller-specific evidence, memory ordering and cache maintenance. A portable queue policy can then be tested with completion, timeout and reset events in different orders.
-
-This is also where the byte-oriented SPI example stops being a useful template. Descriptor submission and completion are better candidate primitives for a DMA MAC than `Send_Byte` and `Recv_Byte`.
-
-## What survives compilation
-
-Return to the first program. Its `Gpio.Toggle (Board.Led)` call passes through a public interface and a data package before reaching the MCU. Does the CPU call all three?
-
-Inspect the actual firmware. From `tour/nucleo`, build the release profile and ask Alire to run the matching ARM tools.
-
-```bash
-alr build --release
-alr exec -- arm-eabi-objdump -d bin/blink > blink.dis
-alr exec -- arm-eabi-size bin/temperature bin/shared_bus
-```
-
-Search `blink.dis` for `<gpio__toggle>:`. With Alire 2.1.1, `gnat_arm_elf` 16.1.0 and `light_tasking_stm32g4xx` 16.1.0, the linked Nucleo image contains this entry point.
-
-```text
-08000fe0 <gpio__toggle>:
- 8000fe0:  f000 b9b4  b.w  800134c <stm32g431_gpio__driver_toggle>
-```
-
-The public entry point branches straight to the MCU procedure. The intermediate forwarding call disappeared. The branch remains. Inlining and link-time optimization can change this result, so check the specific binary you intend to ship.
-
-### How the optimization level changes the result
-
-The source call path for [Gpio.Set](https://github.com/GNAT-Academic-Program/gpio_generic/blob/c254654b8fab0eff575e863aa3499523e6cb084a/src/gpio_interface.adb) is `Gpio.Set`, [Gpio_Data.Set](https://github.com/GNAT-Academic-Program/gpio_generic/blob/c254654b8fab0eff575e863aa3499523e6cb084a/src/gpio_data.adb), then `STM32G431_GPIO.Driver_Set`. The middle procedure simply forwards its argument. The generic binding gives the compiler a statically known target.
-
-The following reference listings come from compiling the [actual G431 GPIO instance](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/gpio/gpio.ads) to Cortex-M4 Thumb assembly with Debian GNAT 14.2, `arm-linux-gnueabihf-gcc-14`, soft-float, no PIC or PIE. This is a compilation experiment on one unit. This comparison isolates the unit before linking.
-
-| Optimization | Body of the public `Gpio.Set` | Intermediate `Data.Set` |
-| --- | --- | --- |
-| `-O0` | Stack frame and a call to `gpio__data__setX` | Separate procedure calling the MCU driver |
-| `-Os` | One direct branch to the MCU driver | Eliminated |
-| `-O2` | One direct branch to the MCU driver | Eliminated |
-
-At `-Os`, the executable instructions at the public entry point reduce to the following.
-
-```text
-gpio__set:
-    b    stm32g431_gpio__driver_set
-```
-
-The compiler eliminated the extra forwarding layer. The public symbol and its tail branch remain. All five GPIO entry points showed the same pattern in this build. Whether a caller can also eliminate that final branch depends on visibility and optimization across units.
-
-[Download the examples and assembly](ghal-host-test.zip). The three GPIO listings and the board listing are under `demo/assembly/`. These are separate compiler experiments. Use the linked image above to assess the Alire release build.
-
-### A call that still has work to do
-
-Compare that forwarding procedure to the monitor’s register read. In the G431 board assembly at `-Os`, `instances__i2c_1__write_read` calls the I2C2 driver’s `Begin_Write`, `Send`, `Begin_Read` and `Recv` directly. The loops and checks still do useful work. Knowing which procedure to call at compile time does not eliminate the transaction itself.
-
-### Per-instance cost
-
-Start with the two programs from steps 5 and 6. In the release build above, `arm-eabi-size` reports 22,180 and 22,192 bytes of text respectively. Both have 580 bytes of data and 8,456 bytes of BSS. The second program adds another sensor record and changes the application logic. It still uses one driver instance. These totals omit live stack usage and cannot tell you the size of a sensor record.
-
-A second instance can introduce both code and state. Two framebuffers need distinct layer state. Two identical buffer-copy loops may be shareable. Measure these separately.
-
-Build the same application with one and two **used** instances. Keep the target, checks, optimization, linker garbage collection and LTO settings fixed. Compare the link maps for text, read-only data, initialized state and zero-initialized state. Check the disassembly of the hot path as well. If large identical bodies survive, move the common algorithm to a non-generic package and keep only the parameter-dependent work in the generic.
-
+The framebuffer is the case where the policy layer does real work. [FB_Control.Update_Layers](https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_control.adb#L55-L83) programs the new address of every initialized layer and flips each hidden index, then requests **one** reload after the loop. A reload inside the loop could expose a new game frame with the previous status layer. Staging a group of changes and committing them once is the reason to keep that policy above the register driver. The longer walkthrough of the display path, and a design sketch for a future DMA Ethernet driver, are in [DESIGN-NOTES.md](DESIGN-NOTES.md).
 
 ## Write a device driver
 
@@ -896,7 +892,7 @@ Call `Read_Byte (16#77#, 16#00#)` to read the BMP390 ID. The profile constrains 
 
 ### SPI
 
-SPI uses a different primitive. The MCU [transfers one byte in each direction](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/spi/stm32g431_spi.ads). [Spi_Data](https://github.com/GNAT-Academic-Program/spi_generic/blob/4644f66d5de5db216fc264abbc36ae53ad56244e/src/spi_data.adb) discards the received bytes during a write and sends `16#FF#` during a read.
+SPI is full duplex. Each hardware exchange transmits a byte and receives one. The G431 driver [waits for TXE, writes DR, waits for RXNE and reads DR](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/spi/stm32g431_spi.adb#L147-L189). The portable [Spi_Data](https://github.com/GNAT-Academic-Program/spi_generic/blob/4644f66d5de5db216fc264abbc36ae53ad56244e/src/spi_data.adb) decides what to do with the unused direction: it discards the received bytes during a write and sends `16#FF#` during a read.
 
 For a flash device that accepts the JEDEC ID command, hold chip select low across both operations. This excerpt uses `Board`, `Gpio` and `System.Storage_Elements` after board initialization.
 
@@ -916,7 +912,14 @@ exception
 end;
 ```
 
-This cleanup handler assumes the target can propagate the exception to this scope. With a restricted runtime, put recoverable cleanup on an explicit status path. For a reusable flash driver, pass the bus and chip-select operations as generic parameters. The board assigns the pin. The driver decides when to assert it.
+| JEDEC ID read | Bytes clocked out | Bytes clocked in |
+| --- | --- | --- |
+| `Write (Cmd)` | 9F | Discard one byte |
+| `Read (Id)` | FF FF FF | Store three ID bytes |
+
+A driver that deasserts CS after every `Write` would break this command. A device that requires a different dummy byte exposes a separate design question. If that choice varies per device on a shared bus, fixing it in the MCU driver would make the decision at the wrong level.
+
+The cleanup handler assumes the target can propagate the exception to this scope. With a restricted runtime, put recoverable cleanup on an explicit status path. For a reusable flash driver, pass the bus and chip-select operations as generic parameters. The board assigns the pin. The driver decides when to assert it.
 
 ## Port GHAL
 
@@ -924,7 +927,7 @@ This cleanup handler assumes the target can propagate the exception to this scop
 
 Start with [nucleo_g431kb](https://github.com/GNAT-Academic-Program/nucleo_g431kb). Define the pins in `board_gpio.ads`. Configure their alternate functions in the GPIO packages. Bind each controller in `instances.ads` and publish its name in `board.ads`. Then configure and open the buses the board promises to initialize in `board.adb`.
 
-Keep the runtime and MCU [clock settings](#clocks-and-startup) consistent. Check every peripheral instance against the schematic and reference manual, including its register block, kernel clock, enable and reset bits, pin assignments and alternate functions.
+Keep the runtime and MCU [clock settings](#clocks-startup-and-the-runtime) consistent. Check every peripheral instance against the schematic and reference manual, including its register block, kernel clock, enable and reset bits, pin assignments and alternate functions.
 
 ### A new MCU
 
@@ -942,7 +945,7 @@ The portable USART configuration can express more than this hardware implements.
 
 Changing the runtime changes the dependency graph. Changing the PLL factors for a given runtime normally changes only the configuration values. A component that requires a runtime service can express that dependency as a generic formal. Instantiation then requires a matching actual. Any additional scheduling or timing guarantees still have to be established separately.
 
-The [2048 tasks](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/demo_2048/tasking.ads) directly use Ada tasking. Their runtime requirement comes from those language features. The option of using formal parameters to express a service dependency applies when a generic explicitly requires those operations.
+The [2048 tasks](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/demo_2048/tasking.ads) directly use Ada tasking. Their runtime requirement comes from those language features.
 
 ## Host tests
 
@@ -1015,12 +1018,23 @@ The current [SPI read loop](https://github.com/GNAT-Academic-Program/spi_generic
 
 This is a proposed extension. The current API exposes `Read (Buf)`. The supplied test exercises that API.
 
-### Other work suggested by the source
+### What to include with a change
 
-- **G431 timing.** Replace the controller-specific clock selection in [I²C initialization](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L51-L97) with a per-instance design. Verify two controllers with independently chosen clocks. The [F746 timing table](https://github.com/GNAT-Academic-Program/stm32f746_ghal/blob/a626d28e0727a6fdcb77ac51340f9f82d3ac0c44/src/i2c/stm32f746_i2c.adb#L42-L83) demonstrates explicit handling of unsupported frequencies. Its values are specific to that target.
+Identify the affected crates and instances, the operation whose behavior changes and the callers that depend on it. Include a repeatable test, the compiler and build profile, and the target clock configuration for timing-sensitive changes. For SPARK changes, report the exact instance analyzed, the checks proved, the assumptions and any remaining obligations. For a performance claim, include the relevant map or assembly difference.
+
+## Known issues
+
+These were found while writing this guide. Each is a good first contribution. The guide works around them rather than hiding them.
+
+- **G431 I²C clock selection.** The [driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/i2c/stm32g431_i2c.adb#L51-L97) writes `I2C1SEL` even for the I2C2 instance, and uses fixed timing fields instead of computing them from `Get_Clock`. Replace this with a per-instance design and verify two controllers with independently chosen clocks. The [F746 timing table](https://github.com/GNAT-Academic-Program/stm32f746_ghal/blob/a626d28e0727a6fdcb77ac51340f9f82d3ac0c44/src/i2c/stm32f746_i2c.adb#L42-L83) shows explicit handling of unsupported frequencies.
+- **Nucleo pin comment.** An older comment in `board.ads` lists PB6/PB7 for I²C. The active binding is I2C2 on PA8/PA9.
+- **GNATprove as a hard dependency.** `i2c_generic` and `machine_types` list the prover under `[[depends-on]]`, so every application downloads it. Move it to a proof-only profile or a separate crate.
+- **BMP390 field name.** `Pwr_Control.Modee` is a typo for `Mode`, kept because `Mode` is already the type name. Rename the type or the field.
+- **Debug.Hex width.** `Debug.Hex` prints eight digits regardless of the value. A width parameter or a byte variant would make the tour output read `0x60`.
 - **NOR flash completion.** [Poll_WIP](https://github.com/GNAT-Academic-Program/nor_flash_generic/blob/b223c7fb9949008120b8e5ccb70a492b30b9832a/src/nor_flash_data.adb#L28-L45) declares a counter, but the loop has no timeout exit. Define the failure result and a bound appropriate to each operation. Test a permanently busy chip and a chip that becomes ready on the last allowed poll.
 - **Framebuffer semantics.** [Update_Layer](https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_control.adb#L29-L54) currently marks `Copy_Back` unreferenced. Specify which buffer should contain which pixels after a swap, then test both parameter values before implementing the copy.
 - **Example compatibility.** [spi_0.adb](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/spi_0.adb) passes a bus device object. The [current interface](https://github.com/GNAT-Academic-Program/spi_generic/blob/4644f66d5de5db216fc264abbc36ae53ad56244e/src/spi_interface.ads) takes only the buffer. Migrate the example, remove duplicate bus initialization and give it an explicit build target. The older [W25Q128 adapter](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/nor_flash/w25q128_dev.ads) needs a separate review because its generic also takes a device type.
+- **Hardware validation of this guide.** The six Nucleo images were linked but not flashed. The expected board behavior in [Run on the Nucleo](#run-on-the-nucleo) needs confirming on a board, including a scope trace of SCL.
 
 ## Contracts and verification
 
@@ -1034,6 +1048,8 @@ A successful instantiation checks Ada compatibility. It cannot establish that tw
 | Run a host test with a recording driver | Operation order and values for the scenarios exercised | Register behavior, scheduling and electrical timing |
 | Prove a generic or driver in SPARK | The properties discharged for the chosen model, assumptions and instance | Accuracy of external contracts and unproved bodies |
 | Capture activity on the target | Observed signals and timing under the tested configuration | Other clock plans, parts and failure modes |
+
+SPARK is the subset of Ada that the GNATprove tool can analyze. A proof establishes that a body meets its contract for every input, not only the ones a test happened to use. Some GHAL crates carry SPARK contracts, and the proof harnesses below exist for that purpose.
 
 ### How the F746 isolates register access
 
@@ -1057,10 +1073,6 @@ A package instance gives a peripheral an identity. It does not serialize callers
 
 The [2048 application](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/demo_2048/tasking.adb#L100-L150) provides a concrete example of coordination above the HAL. The drawing task waits for DMA2D before presenting a buffer. The controller task waits for drawing to finish before changing the status layer. Those ordering requirements belong to the application’s use of the display.
 
-### What to include with a change
-
-Identify the affected crates and instances, the operation whose behavior changes and the callers that depend on it. Include a repeatable test, the compiler and build profile, and the target clock configuration for timing-sensitive changes. For SPARK changes, report the exact instance analyzed, the checks proved, the assumptions and any remaining obligations. For a performance claim, include the relevant map or assembly difference.
-
 ## Find a crate
 
 GHAL separates responsibilities into Alire crates. The manifest records which implementations are available to the build. Ada generic instantiations specify how those implementations compose for a particular target.
@@ -1072,10 +1084,9 @@ GHAL separates responsibilities into Alire crates. The manifest records which im
 | Display and input | [dc_generic](https://github.com/GNAT-Academic-Program/dc_generic) · [fb_generic](https://github.com/GNAT-Academic-Program/fb_generic) · [touch_generic](https://github.com/GNAT-Academic-Program/touch_generic) · [gesture](https://github.com/GNAT-Academic-Program/gesture) |
 | Memory | [sdram_generic](https://github.com/GNAT-Academic-Program/sdram_generic) · [nor_flash_generic](https://github.com/GNAT-Academic-Program/nor_flash_generic) |
 | Console output | [debug_generic](https://github.com/GNAT-Academic-Program/debug_generic) |
-| MCU drivers | [stm32g431](https://github.com/GNAT-Academic-Program/stm32g431_ghal) · [stm32f746](https://github.com/GNAT-Academic-Program/stm32f746_ghal) |
+| MCU drivers | [stm32g431](https://github.com/GNAT-Academic-Program/stm32g431_ghal) · [stm32f746](https://github.com/GNAT-Academic-Program/stm32f746_ghal) · [neorv32](https://github.com/GNAT-Academic-Program/neorv32_ghal) |
 | Board support | [nucleo_g431kb](https://github.com/GNAT-Academic-Program/nucleo_g431kb) · [stm32f746g_disco](https://github.com/GNAT-Academic-Program/stm32f746g_disco) |
 | Sensors and memory | [BMP390 example](https://github.com/GNAT-Academic-Program/ghal_examples/blob/eb725e3a049348749787ed47ff56abf56458370e/src/i2c/bmp390.ads) · [ft5336](https://github.com/GNAT-Academic-Program/ft5336) · [is42s32400f](https://github.com/GNAT-Academic-Program/is42s32400f) · [w25q128](https://github.com/GNAT-Academic-Program/w25q128) |
 | Applications | [ghal_examples](https://github.com/GNAT-Academic-Program/ghal_examples) |
 
 Older G431 examples pass explicit bus objects such as `Board.I2C_1_Dev` and `Board.Spi_1_Dev`. The current [I²C](https://github.com/GNAT-Academic-Program/i2c_generic/blob/df81e668483e554ffe42d1386befdb53ac09966b/src/i2c_interface.ads) and [SPI](https://github.com/GNAT-Academic-Program/spi_generic/blob/4644f66d5de5db216fc264abbc36ae53ad56244e/src/spi_interface.ads) interfaces represent each bus with a package instance.
-

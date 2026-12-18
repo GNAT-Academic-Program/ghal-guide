@@ -1,0 +1,7 @@
+# Alire and GPRbuild output
+alire/
+obj/
+bin/
+config/
+*.dis
+lib/

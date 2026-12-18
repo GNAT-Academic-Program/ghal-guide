@@ -1,6 +1,6 @@
 from pathlib import Path as P
 from html import escape,unescape
-import re, subprocess as sp,base64,tarfile
+import re, subprocess as sp,base64,shutil
 from pygments import highlight
 from pygments.lexers import AdaLexer,BashLexer,get_lexer_by_name
 from pygments.formatters import HtmlFormatter
@@ -219,7 +219,15 @@ with zipfile.ZipFile('ghal-host-test.zip', 'w', zipfile.ZIP_DEFLATED) as archive
 md=P("README.md").read_text()
 for path in P("tour/src").glob("*.adb"):
     assert path.read_text().strip() in md, f"Update README.md for {path}"
-s=sp.check_output(['pandoc','-f','gfm','-t','html5','--wrap=none','--no-highlight'],input=md.encode()).decode()
+if shutil.which('pandoc'):
+    s=sp.check_output(['pandoc','-f','gfm','-t','html5','--wrap=none','--no-highlight'],input=md.encode()).decode()
+else:
+    # Fallback renderer. Produces the same heading ids and code block shape the
+    # steps below expect. Install Pandoc for the reference rendering.
+    import markdown
+    s=markdown.markdown(md,extensions=['fenced_code','tables','toc'],extension_configs={'toc':{'anchorlink':False,'permalink':False}})
+    s=re.sub(r'<pre><code class="language-(\w+)">',r'<pre class="\1"><code>',s)
+    s=s.replace(' />','>')
 s=s[s.index('<h2'):]
 blocks=[]
 def block(code,lang='ada',label=None):
@@ -234,6 +242,7 @@ def uri(f,typ):
  return 'data:'+typ+';base64,'+base64.b64encode(P(f).read_bytes()).decode()
 s=s.replace('href="ghal-host-test.zip"','download="ghal-host-test.zip" href="'+uri('ghal-host-test.zip','application/zip')+'"')
 s=s.replace('href="ghal-tour.zip"','download="ghal-tour.zip" href="'+uri('ghal-tour.zip','application/zip')+'"')
+s=s.replace('href="DESIGN-NOTES.md"','href="https://github.com/GNAT-Academic-Program"')
 def svg(key):return P('ghal-'+key+'.svg').read_text()
 def src(text):
  return next(v for v in blocks if v.startswith(text))
@@ -255,19 +264,24 @@ views=[('map' ,'Board',svg('architecture'),small),('clockview','Clocks',svg('clo
 toggle=''.join(f'<button type="button" data-mode="{k}" aria-controls="{k}" aria-pressed="{str(k=="map").lower()}">{label}</button>' for k,label,_,_ in views)
 panels=''.join(f'<div id="{k}"'+(' hidden' if k!='map' else '')+'>'+('<div class="wide">'+body+'</div>'+mobile if mobile else body)+'</div>' for k,_,body,mobile in views)
 diagram='<figure class="architecture"><div class="figtop"><span>NUCLEO-G431KB</span><div class="switch">'+toggle+'</div></div>'+panels+'</figure>'
-s=re.sub('<p><img src="ghal-architecture.svg".*?</p>',lambda _:diagram,s)
-s=re.sub('<p><img src="ghal-clocks.svg".*?</p>',lambda _:'<div class="wide">'+svg('clocks').replace('clk','timingpic')+'</div>',s)
+s=re.sub('<p><img [^>]*src="ghal-architecture.svg".*?</p>',lambda _:diagram,s)
+s=re.sub('<p><img [^>]*src="ghal-clocks.svg".*?</p>',lambda _:'<div class="wide">'+svg('clocks').replace('clk','timingpic')+'</div>',s)
 s=s.replace('<table>','<div class="table"><table>').replace('</table>','</table></div>')
-s=re.sub('<p><img src="ghal-disco.svg".*?</p>',lambda _:'<div class="wide">'+svg('disco')+'</div>',s)
-names=['What is GHAL?', 'Blink an LED','Add a console','Probe the bus','Read the chip ID','Read the temperature','Share one bus','Run on the Nucleo','Architecture map','Peripheral instances','Trace a transaction','Change boards','2048 on the DISCO','Crate dependencies','Clocks and startup','Control and data planes','Generated code','Write a device driver','Port GHAL','Host tests','Test a local change','Contracts and SPARK','Crate index']
-sections=re.findall('<h2 id="([^"]+)">',s)
-assert len(sections)==len(names), sections
+s=re.sub('<p><img [^>]*src="ghal-disco.svg".*?</p>',lambda _:'<div class="wide">'+svg('disco')+'</div>',s)
+# Sidebar labels are the section headings. Groups start at the named ids.
+# The six tour programs get a step number.
+groups={'what-is-ghal':'Guided tour','what-survives-compilation':'Inside GHAL','write-a-device-driver':'Contribute'}
+steps=['blink-an-led','add-a-console','probe-the-bus','read-the-chip-id','read-the-temperature','share-one-bus']
+sections=re.findall('<h2 id="([^"]+)">(.*?)</h2>',s)
+assert set(groups)|set(steps)<=set(k for k,_ in sections), sections
 navigation=''
-for i,(key,name) in enumerate(zip(sections,names)):
- if i in (0,8,17):navigation+='<div class="group">'+{0:'Guided tour',8:'Inside GHAL',17:'Contribute'}[i]+'</div>'
- if i in range(1,7):
+for key,heading in sections:
+ name=re.sub('<[^>]+>','',heading)
+ if key in groups:navigation+='<div class="group">'+groups[key]+'</div>'
+ if key in steps:
+  i=steps.index(key)+1
   name=f'<span class="num">0{i}</span>'+name
-  lead=f'<span class="step">Step 0{i} / 06</span>'
+  lead=f'<span class="step">Step 0{i} / 0{len(steps)}</span>'
   s=s.replace(f'<h2 id="{key}">',f'<h2 id="{key}">'+lead)
  navigation+=f'<a href="#{key}">{name}</a>\n'
 s=s.replace('<h2 id="what-is-ghal">What is GHAL?</h2>', '<h1 id="what-is-ghal">What is GHAL?</h1>')
@@ -279,6 +293,6 @@ for k,v in {'BODY':s,'TOC':navigation,'JS':P('page.js').read_text(),'CSS':P('sty
  if k=='BODY':page=P('template.html').read_text()
  page=page.replace('@@'+k+'@@',v)
 ids=re.findall(' id="([^"]+)"',page)
-assert len(ids)==len(set(ids))
-assert set(re.findall('href="#([^"]+)"',page))<=set(ids)
+assert len(ids)==len(set(ids)), [i for i in ids if ids.count(i)>1]
+assert set(re.findall('href="#([^"]+)"',page))<=set(ids), set(re.findall('href="#([^"]+)"',page))-set(ids)
 P('index.html').write_text(page)

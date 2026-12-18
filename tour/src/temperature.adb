@@ -32,7 +32,7 @@ begin
       loop
          Gpio.Toggle (Board.Led);
          BMP.Read_Temperature (Sensor, Temp_C);
-         Debug.Put_Line (Temp_C'Image & " C");
+         Debug.Put_Line (Debug.Img (Integer (Temp_C)) & " C");
          delay 0.5;
       end loop;
    else
