@@ -226,7 +226,7 @@ summary:hover{background:#eaf4f0}
 </table></div>
 <p>Ada is case-insensitive. Arrays index with parentheses. Blocks end with <code>end</code> and the name they close.</p>
 <h2 class="first" id="blink-an-led"><span class="step">Step 01 / 06</span>Blink an LED</h2>
-<p>The monitor will eventually take a sample every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.</p>
+<p>The monitor reads a <strong>BMP390</strong>, a Bosch pressure and temperature sensor found on breakout boards for a few dollars. It talks I²C, sits at address 0x77 or 0x76 depending on a solder jumper, and we will use only its thermometer. The monitor will eventually sample it every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.</p>
 <div class="listing"><div class="cap"><span>../src/blink.adb</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="kn">with</span> <span class="n">Board</span><span class="p">;</span>
 <span class="kn">with</span> <span class="n">Gpio</span><span class="p">;</span>
 
@@ -281,7 +281,7 @@ alr<span class="w"> </span>run<span class="w"> </span>blink</code></pre></div>
 <p>The same <a href="https://github.com/GNAT-Academic-Program/debug_generic/blob/004456d104a18ce7cac45872ac6f54f66ee10b4c/src/debug_generic.adb">Debug_Generic body</a> converts the string to bytes in both builds. On the PC the bytes go to the terminal. On the Nucleo <a href="https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/debug/board_log.adb">Board_Log</a> sends them to USART2. We changed where the bytes go without changing the call that produces them.</p>
 <h2 id="probe-the-bus"><span class="step">Step 03 / 06</span>Probe the bus</h2>
 <p>I²C is a two-wire bus. Several chips share one data line and one clock line, and each has a seven-bit address. The controller starts every transaction by sending an address. A chip that recognizes its address pulls the data line low for one clock: the acknowledgement, or ACK. Let’s look for it before reading anything.</p>
-<p>The BMP390 uses address <code>0x77</code>, written <code>16#77#</code> in Ada. The controller handles the read/write bit.</p>
+<p>Our BMP390 is strapped to <code>0x77</code>, written <code>16#77#</code> in Ada. The controller handles the read/write bit.</p>
 <p>Declare <code>Found : Boolean;</code> between <code>procedure Probe is</code> and <code>begin</code>. Local variables go there. Replace the <code>tick</code> line with this test.</p>
 <div class="listing"><div class="cap"><span>Ada</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="n">Board</span><span class="p">.</span><span class="n">I2C_1</span><span class="p">.</span><span class="n">Probe</span> <span class="p">(</span><span class="mh">16#77#</span><span class="p">,</span> <span class="n">Found</span><span class="p">);</span>
 <span class="kr">if</span> <span class="n">Found</span> <span class="kr">then</span>

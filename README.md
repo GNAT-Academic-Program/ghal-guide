@@ -43,7 +43,7 @@ Ada is case-insensitive. Arrays index with parentheses. Blocks end with `end` an
 
 ## Blink an LED
 
-The monitor will eventually take a sample every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.
+The monitor reads a **BMP390**, a Bosch pressure and temperature sensor found on breakout boards for a few dollars. It talks I²C, sits at address 0x77 or 0x76 depending on a solder jumper, and we will use only its thermometer. The monitor will eventually sample it every half second. For now, toggle the board’s LED each time through the loop so you can see the interval.
 
 
 ```ada
@@ -128,7 +128,7 @@ The same [Debug_Generic body](https://github.com/GNAT-Academic-Program/debug_gen
 
 I²C is a two-wire bus. Several chips share one data line and one clock line, and each has a seven-bit address. The controller starts every transaction by sending an address. A chip that recognizes its address pulls the data line low for one clock: the acknowledgement, or ACK. Let’s look for it before reading anything.
 
-The BMP390 uses address `0x77`, written `16#77#` in Ada. The controller handles the read/write bit.
+Our BMP390 is strapped to `0x77`, written `16#77#` in Ada. The controller handles the read/write bit.
 
 Declare `Found : Boolean;` between `procedure Probe is` and `begin`. Local variables go there. Replace the `tick` line with this test.
 
