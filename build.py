@@ -249,7 +249,7 @@ def src(text):
 ada=block(src('package I2C_2_HW')+'\n\n'+src('package I2C_1 is new'),'ada','nucleo_g431kb / instances.ads')+block(src('package I2C_1 renames'),'ada','nucleo_g431kb / board.ads')+block(src('with BMP390;'),'ada','ghal_examples / bmp.ads')
 small='''<div class="narrow">
 <strong>MCU · stm32g431</strong>
-<div><b>STM32G431_I2C</b><span>SVD registers and Clock_Tree</span></div>
+<div><b>STM32G431_I2C</b><span>Register bindings and Clock_Tree</span></div>
 <strong>BOARD · nucleo_g431kb</strong>
 <div><b>instances.ads</b><span>I2C2_Periph + Clock_Tree hooks</span><code>→ I2C_2_HW</code></div>
 <div><b>i2c_generic · I2C_Interface</b><span>Driver_Send =&gt; I2C_2_HW.Send</span><code>→ I2C_1</code></div>

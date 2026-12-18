@@ -586,7 +586,7 @@ package I2C_2_HW is new STM32G431_I2C
    RCC_Select_HSI16 => Clock_Tree.Select_I2C2_HSI16);
 ```
 
-**Where `I2C2_Periph` comes from.** Every STM32 ships with an SVD file, the vendor’s XML description of every register and bit field. The `stm32g431` crate contains Ada generated from it by svd2ada. Where C has `stm32g431xx.h` and `I2C2->CR1 |= I2C_CR1_PE`, Ada has a volatile record type laid out bit for bit like the register block and one object, `I2C2_Periph`, overlaid at the controller’s base address. `I2C2_Periph.CR1.PE := 1` is the same read-modify-write, with no cast and no shift constant. `'Access` takes its address, so the instance works on that block and no other.
+**Where `I2C2_Periph` comes from.** Every STM32 ships with an **SVD** file, a System View Description: the vendor’s XML listing of every peripheral, its registers, their bit fields and their addresses. The `stm32g431` crate contains Ada generated from that file by a tool, svd2ada. Those are the register bindings in the MCU box of the diagram above. Where C has `stm32g431xx.h` and `I2C2->CR1 |= I2C_CR1_PE`, Ada has a volatile record type laid out bit for bit like the register block and one object, `I2C2_Periph`, overlaid at the controller’s base address. `I2C2_Periph.CR1.PE := 1` is the same read-modify-write, with no cast and no shift constant. `'Access` takes its address, so the instance works on that block and no other.
 
 ### 2. Instantiate the portable interface
 
@@ -710,6 +710,8 @@ So `delay 0.5` is a standard language feature served by a standard profile, time
 
 The [board requests](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/board.adb) a 1 MHz SPI clock. A logic analyzer shows **625 kHz**. Is that correct?
 
+The previous section followed I2C2. This one follows SPI1, the row above it in the same Instances package, because the SPI driver is the one that computes its timing from `Get_Clock`. The G431 I²C driver takes the same formal but routes HSI16 to its controller and uses fixed timings for 16 MHz; see [known issues](#known-issues).
+
 A clock setting has two consumers. The runtime programs the hardware. The MCU driver needs the resulting frequency to compute a divider. The board gives the same plan to both through Alire configuration.
 
 ![The Nucleo supplies clock configuration to the runtime and MCU. Clock_Tree combines those settings with live RCC fields and exposes Get_SPI1_Clock to the board instance.](ghal-clocks.svg)
@@ -731,7 +733,7 @@ From HSI16: 16 MHz ÷ 4 × 40 ÷ 2 = **80 MHz**, with AHB and APB prescalers at 
 
 [Clock_Tree](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/clock_tree.adb#L24-L161) derives peripheral frequencies from that configuration plus the live RCC registers. The [SPI1 instance](https://github.com/GNAT-Academic-Program/nucleo_g431kb/blob/3e9ff5edaed95c2dde3ce325e4d1441424efc3b7/src/instances.ads#L30-L41) binds `Get_Clock` to `Clock_Tree.Get_SPI1_Clock`. When `Board.Initialize` opens the bus, the [SPI driver](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/spi/stm32g431_spi.adb#L15-L61) reads 80 MHz and picks the smallest divider that keeps SCK at or below the request. 80 ÷ 64 is 1.25 MHz, too fast. 80 ÷ 128 is 625 kHz. The request was a ceiling, and the trace is correct.
 
-The USART driver computes its baud divisor the same way. The G431 I²C driver instead routes HSI16 to its controller and uses fixed timings for 16 MHz; see [known issues](#known-issues). `Board.Initialize` then configures the LED and pins and opens USART2, I2C2 and SPI1, in that order, with every instance already in existence.
+The USART driver computes its baud divisor the same way. `Board.Initialize` then configures the LED and pins and opens USART2, I2C2 and SPI1, in that order, with every instance already in existence.
 
 ## Control and data planes
 

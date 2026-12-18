@@ -12,7 +12,7 @@
 <rect x="17" y="15" width="324" height="195" rx="9" fill="#fff7e7" stroke="#cbab70" stroke-width="1.4"/>
 <text x="36" y="46" fill="#855609" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">MCU  /  stm32g431</text>
 <text x="36" y="84" fill="#855609" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">STM32G431_I2C</text>
-<text x="36" y="115" fill="#334e56" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">SVD register bindings</text>
+<text x="36" y="115" fill="#334e56" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Generated register bindings</text>
 <text x="36" y="146" fill="#855609" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">Clock_Tree</text>
 <text x="36" y="178" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Kernel clocks, gates, resets</text>
 <rect x="410" y="64" width="672" height="147" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
