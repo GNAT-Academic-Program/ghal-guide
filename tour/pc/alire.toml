@@ -1,0 +1,15 @@
+name = "monitor_pc"
+description = "GHAL temperature monitor with simulated peripherals"
+version = "0.1.0-dev"
+executables = ["blink", "console", "probe", "chip_id", "temperature", "shared_bus"]
+
+[[depends-on]]
+i2c_generic = "*"
+debug_generic = "*"
+machine_types = "*"
+gnat_native = ">=14"
+
+[[pins]]
+i2c_generic = { path = "../vendor/i2c_generic" }
+debug_generic = { path = "../vendor/debug_generic" }
+machine_types = { path = "../vendor/machine_types" }

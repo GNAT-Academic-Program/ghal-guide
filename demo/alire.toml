@@ -1,0 +1,21 @@
+name = "ghal_checks"
+description = "GHAL host regression checks"
+version = "0.1.0-dev"
+executables = ["checks"]
+
+[[depends-on]]
+i2c_generic = "*"
+machine_types = "*"
+spi_generic = "*"
+bitmap = "*"
+dc_generic = "*"
+fb_generic = "*"
+gnat_native = ">=14"
+
+[[pins]]
+i2c_generic = { path = "vendor/i2c_generic" }
+machine_types = { path = "vendor/machine_types" }
+spi_generic = { path = "vendor/spi_generic" }
+bitmap = { path = "vendor/bitmap" }
+dc_generic = { path = "vendor/dc_generic" }
+fb_generic = { path = "vendor/fb_generic" }

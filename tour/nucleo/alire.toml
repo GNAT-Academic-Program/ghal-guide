@@ -1,0 +1,17 @@
+name = "monitor_nucleo"
+description = "GHAL temperature monitor for the Nucleo-G431KB"
+version = "0.1.0-dev"
+executables = ["blink", "console", "probe", "chip_id", "temperature", "shared_bus"]
+
+[[depends-on]]
+nucleo_g431kb = "*"
+
+[[pins]]
+i2c_generic = { path = "../vendor/i2c_generic" }
+debug_generic = { path = "../vendor/debug_generic" }
+machine_types = { path = "../vendor/machine_types" }
+gpio_generic = { path = "../vendor/gpio_generic" }
+spi_generic = { path = "../vendor/spi_generic" }
+usart_generic = { path = "../vendor/usart_generic" }
+stm32g431 = { path = "../vendor/stm32g431" }
+nucleo_g431kb = { path = "../vendor/nucleo_g431kb" }

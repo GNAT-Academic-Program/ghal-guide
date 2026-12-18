@@ -1,0 +1,14 @@
+# Tour packaging change: pins are set in the application manifest.
+name = "spi_generic"
+description = "Generic SPI interface for bare-metal Ada"
+version = "0.1.0-dev"
+
+authors = ["Olivier Henley"]
+maintainers = ["Olivier Henley <olivier.henley@gmail.com>"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+[[depends-on]]
+machine_types = "*"
+

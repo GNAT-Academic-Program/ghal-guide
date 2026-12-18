@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="595" viewBox="0 0 1120 595" role="img" aria-labelledby="clktitle clkdesc">
+<title id="clktitle">Clock configuration and peripheral timing</title><desc id="clkdesc">The Nucleo manifest supplies matching settings to the runtime and the MCU crate. The runtime configures the physical clock tree. The MCU Clock_Tree reads configuration and live RCC fields. The board passes Get_SPI1_Clock to the SPI driver.</desc>
+<defs>
+<marker id="clka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#087466" d="M0 0L10 5 0 10Z"/></marker>
+<marker id="clkb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#925b08" d="M0 0L10 5 0 10Z"/></marker>
+<marker id="clkg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#465e68" d="M0 0L10 5 0 10Z"/></marker>
+</defs>
+<rect x="1" y="1" width="1118" height="593" rx="9" fill="#f9fbfa" stroke="#becdc9" stroke-width="1.4"/>
+<rect x="20" y="18" width="1080" height="99" rx="9" fill="#e7f3ef" stroke="#abc7bf" stroke-width="1.4"/>
+<text x="42" y="48" fill="#006c60" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">BOARD  /  nucleo_g431kb  /  alire.toml</text>
+<text x="42" y="88" fill="#153b40" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">[configuration.values]</text>
+<text x="358" y="87" fill="#006458" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">HSI16   / 4   × 40   / 2   =   80 MHz SYSCLK</text>
+<path d="M268 117V158" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#clka)"/>
+<path d="M825 117V158" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#clka)"/>
+<rect x="20" y="159" width="493" height="170" rx="9" fill="#fff7e7" stroke="#cbab70" stroke-width="1.4"/>
+<text x="42" y="190" fill="#855609" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">RUNTIME  /  STARTUP</text>
+<text x="42" y="225" fill="#855609" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">light_tasking_stm32g4xx</text>
+<text x="42" y="267" fill="#334e56" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Programs the PLL and bus prescalers.</text>
+<text x="42" y="300" fill="#334e56" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Configures SysTick for the runtime.</text>
+<rect x="565" y="159" width="535" height="170" rx="9" fill="#fff7e7" stroke="#cbab70" stroke-width="1.4"/>
+<text x="588" y="190" fill="#855609" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">MCU  /  stm32g431</text>
+<text x="588" y="225" fill="#855609" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">Clock_Tree</text>
+<text x="588" y="267" fill="#334e56" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Computes SYSCLK from Stm32g431_Config.</text>
+<text x="588" y="300" fill="#334e56" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Reads live RCC dividers and kernel selectors.</text>
+<path d="M268 329V376" stroke="#925b08" stroke-width="2.5" fill="none" marker-end="url(#clkb)"/>
+<rect x="20" y="377" width="493" height="95" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
+<text x="42" y="407" fill="#855609" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">STM32G431  /  RCC</text>
+<text x="42" y="446" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">CFGR and CCIPR1 register fields</text>
+<path d="M513 424H540V304H564" stroke="#925b08" stroke-width="2.5" fill="none" marker-end="url(#clkb)"/>
+<path d="M832 329V376" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#clka)"/>
+<rect x="565" y="377" width="535" height="95" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
+<text x="588" y="407" fill="#006c60" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">BOARD  /  instances.ads</text>
+<text x="588" y="446" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Get_Clock =&gt; Clock_Tree.Get_SPI1_Clock</text>
+<path d="M832 472V508" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#clka)"/>
+<rect x="20" y="509" width="1080" height="67" rx="9" fill="#143a3d" stroke="#143a3d" stroke-width="1.4"/>
+<text x="42" y="549" fill="#a1ead9" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">SPI_1_HW.Init</text>
+<text x="251" y="549" fill="#ffffff" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">For an 80 MHz kernel and a 1 MHz ceiling, BR = 6 selects ÷128, or 625 kHz.</text>
+</svg>

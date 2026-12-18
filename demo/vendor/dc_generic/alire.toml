@@ -1,0 +1,16 @@
+# Tour packaging change: pins are set in the application manifest.
+name = "dc_generic"
+description = "Generic display controller interface for bare-metal Ada"
+version = "0.1.0-dev"
+
+authors = ["Olivier Henley"]
+maintainers = ["Olivier Henley <olivier.henley@gmail.com>"]
+maintainers-logins = ["ohenley"]
+licenses = "MIT OR Apache-2.0 WITH LLVM-exception"
+website = ""
+tags = []
+
+[[depends-on]]
+machine_types = "*"
+
+

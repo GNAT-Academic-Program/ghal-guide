@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" role="img" aria-labelledby="archtitle archdesc">
+<title id="archtitle">GHAL on the Nucleo-G431KB</title><desc id="archdesc">The MCU crate owns the register definitions, Clock_Tree and driver, and i2c_generic owns the transaction logic. The Nucleo owns both instances, the runtime configuration, pin setup and public names. The application selects an external sensor.</desc>
+<defs>
+<marker id="archa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#087466" d="M0 0L10 5 0 10Z"/></marker>
+<marker id="archb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#925b08" d="M0 0L10 5 0 10Z"/></marker>
+<marker id="archg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#465e68" d="M0 0L10 5 0 10Z"/></marker>
+</defs>
+<rect x="1" y="1" width="1118" height="638" rx="9" fill="#f9fbfa" stroke="#becdc9" stroke-width="1.4"/>
+<rect x="389" y="15" width="714" height="457" rx="9" fill="#eaf3f0" stroke="#abc7bf" stroke-width="1.4"/>
+<text x="410" y="46" fill="#006c60" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">BOARD  /  nucleo_g431kb</text>
+<text x="898" y="46" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">instances.ads</text>
+<rect x="17" y="15" width="324" height="195" rx="9" fill="#fff7e7" stroke="#cbab70" stroke-width="1.4"/>
+<text x="36" y="46" fill="#855609" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">MCU  /  stm32g431</text>
+<text x="36" y="84" fill="#855609" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">STM32G431_I2C</text>
+<text x="36" y="115" fill="#334e56" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">SVD register bindings</text>
+<text x="36" y="146" fill="#855609" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">Clock_Tree</text>
+<text x="36" y="178" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Kernel clocks, gates, resets</text>
+<rect x="410" y="64" width="672" height="147" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
+<text x="431" y="96" fill="#855609" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">package I2C_2_HW is new STM32G431_I2C</text>
+<text x="431" y="128" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Periph      =&gt; STM32G431xx.I2C.I2C2_Periph&#x27;Access</text>
+<text x="431" y="158" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Get_Clock   =&gt; Clock_Tree.Get_I2C2_Clock</text>
+<text x="431" y="187" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">RCC_Enable  =&gt; Clock_Tree.Enable_I2C2</text>
+<path d="M341 130H409" stroke="#925b08" stroke-width="2.5" fill="none" marker-end="url(#archb)"/>
+<path d="M746 211V251" stroke="#925b08" stroke-width="2.5" fill="none" marker-end="url(#archb)"/>
+<text x="764" y="237" fill="#855609" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">10 driver procedures</text>
+<rect x="17" y="252" width="324" height="144" rx="9" fill="#eaf6f3" stroke="#91baae" stroke-width="1.4"/>
+<text x="36" y="282" fill="#006c60" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">INTERFACE  /  i2c_generic</text>
+<text x="36" y="316" fill="#006458" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">I2C_Interface</text>
+<text x="36" y="348" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">I2C_Control  +  I2C_Data</text>
+<text x="36" y="377" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Write, Read, Write_Read</text>
+<rect x="410" y="252" width="672" height="144" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
+<text x="431" y="284" fill="#006458" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">package I2C_1 is new I2C_Interface</text>
+<text x="431" y="315" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Driver_Send =&gt; I2C_2_HW.Send</text>
+<text x="431" y="345" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Driver_Recv =&gt; I2C_2_HW.Recv</text>
+<text x="431" y="377" fill="#006458" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">board.ads     package I2C_1 renames Instances.I2C_1;</text>
+<path d="M341 315H409" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#archa)"/>
+<text x="410" y="426" fill="#006458" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">alire.toml</text>
+<text x="629" y="426" fill="#334e56" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Runtime + MCU clock configuration</text>
+<text x="410" y="453" fill="#006458" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Board.Initialize</text>
+<text x="629" y="453" fill="#334e56" text-anchor="start" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">PA8 / PA9, AF4, open I2C_1 as master</text>
+<text x="36" y="429" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Selected associations shown</text>
+<text x="36" y="453" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Arrows show composition</text>
+<path d="M1052 396V508" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#archa)"/>
+<rect x="17" y="510" width="324" height="110" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
+<text x="36" y="540" fill="#006c60" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">DEVICE  /  bmp390.ads</text>
+<text x="36" y="575" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">BMP390</text>
+<text x="36" y="602" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Formal bus package</text>
+<rect x="389" y="510" width="714" height="110" rx="9" fill="#143a3d" stroke="#143a3d" stroke-width="1.4"/>
+<text x="410" y="540" fill="#9ce5d4" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">APPLICATION  /  ghal_examples  /  bmp.ads</text>
+<text x="410" y="575" fill="#ffffff" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">package BMP is new BMP390 (Bus =&gt; Board.I2C_1);</text>
+<text x="410" y="602" fill="#e7f7f2" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">BMP.Sensor holds the address and calibration data for each device.</text>
+<path d="M341 568H387" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#archa)"/>
+</svg>

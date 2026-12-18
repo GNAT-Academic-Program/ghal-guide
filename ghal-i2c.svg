@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 576" width="1120" height="576" role="img" aria-labelledby="name description">
+<title id="name">How the Nucleo-G431KB connects an I²C bus to a BMP390 in Ada</title>
+<desc id="description">Each row is a generic instantiation. The board binds the STM32G431 I2C driver to I2C2. Its procedures supply the I2C_Interface generic, producing I2C_1. Board renames that package. The application supplies Board.I2C_1 as the Bus parameter of BMP390, producing BMP.</desc>
+<defs>
+ <marker id="end" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10z" fill="#274454"/></marker>
+ <marker id="down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10z" fill="#047766"/></marker>
+ <style>
+ svg[aria-labelledby="name description"] text{font-family:Arial,Helvetica,sans-serif;fill:#183344}
+ .label{font-size:15px;letter-spacing:1.5px;font-weight:700;fill:#475e69}
+ .label2{font-size:15px;letter-spacing:1.2px;font-weight:700;fill:#006c60}
+ .name{font-family:'DejaVu Sans Mono',monospace;font-size:22px;font-weight:700}
+ .code{font-family:'DejaVu Sans Mono',monospace;font-size:18px}
+ .info{font-size:17px;fill:#425866}
+ .unit{stroke:#acc1c9;stroke-width:1.5;fill:white}
+ .rtl{fill:none;stroke:#047766;stroke-width:2.5;marker-end:url(#down)}
+ .line{fill:none;stroke:#274454;stroke-width:2;marker-end:url(#end)}
+ .dark{fill:#143646}
+ .out{fill:white}
+ .arg{fill:#006f60;font-weight:700}
+ .op{font-size:30px;font-weight:400}
+ </style>
+</defs>
+<rect x=".75" y=".75" width="1118.5" height="574.5" rx="12" fill="#f8faf9" stroke="#bacbd0" stroke-width="1.5"/>
+<path d="M1 398H1119V562Q1119 575 1106 575H14Q1 575 1 562Z" fill="#e6f4ef"/>
+<path d="M1 55H1119M1 398H1119" stroke="#bfd0d6"/>
+<g class="label" text-anchor="middle">
+ <text x="165" y="34">GENERIC PACKAGE</text>
+ <text x="563" y="34">SELECTED ACTUAL PARAMETERS</text>
+ <text x="956" y="34">PACKAGE INSTANCE</text>
+</g>
+<text x="30" y="91" class="label2">BOARD</text>
+<text x="116" y="91" class="info">nucleo_g431kb / instances.ads</text>
+<text x="1088" y="91" class="info" text-anchor="end">I²C2  ·  PA8 SDA  /  PA9 SCL</text>
+<g text-anchor="middle">
+ <rect fill="#fff7e6" stroke="#c89a4a" x="30" y="112" width="270" height="82" rx="7"/>
+ <text x="165" y="146" class="name">STM32G431_I2C</text>
+ <text x="165" y="174" class="info">MCU driver</text>
+ <text x="327" y="162" class="op">+</text>
+ <text x="560" y="145" class="code">Periph =&gt; I2C2_Periph'Access</text>
+ <text x="560" y="174" class="info">Clock, enable and reset hooks</text>
+ <path d="M773 153H815" class="line"/>
+ <rect fill="#865b13" x="825" y="112" width="264" height="82" rx="7"/>
+ <text x="957" y="146" class="name out">I2C_2_HW</text>
+ <text x="957" y="174" class="info out">Driver for I²C2</text>
+ <path d="M957 194V205Q957 217 945 217H649Q637 217 637 229V247" class="rtl"/>
+ <rect class="unit" x="30" y="246" width="270" height="82" rx="7"/>
+ <text x="165" y="280" class="name">I2C_Interface</text>
+ <text x="165" y="308" class="info">Bus operations</text>
+ <text x="327" y="296" class="op">+</text>
+ <text x="560" y="280" class="code">Driver_Send =&gt; <tspan class="arg">I2C_2_HW.Send</tspan></text>
+ <text x="560" y="308" class="info">One of ten driver procedures</text>
+ <path d="M773 287H815" class="line"/>
+ <rect fill="#075f59" x="825" y="246" width="264" height="82" rx="7"/>
+ <text x="957" y="280" class="name out">I2C_1</text>
+ <text x="957" y="308" class="info out">Bus instance</text>
+ <path d="M957 328V350Q957 362 945 362H653Q641 362 641 374V455" class="rtl"/>
+</g>
+<text x="30" y="369" class="code">package I2C_1 <tspan class="arg">renames</tspan> Instances.I2C_1;</text>
+<text x="487" y="369" class="info">in board.ads</text>
+<text x="30" y="434" class="label2">APPLICATION</text>
+<text x="175" y="434" class="info">ghal_examples / src / i2c / bmp.ads</text>
+<g text-anchor="middle">
+ <rect class="unit" x="30" y="456" width="270" height="89" rx="7"/>
+ <text x="165" y="494" class="name">BMP390</text>
+ <text x="165" y="522" class="info">Sensor driver</text>
+ <text x="327" y="509" class="op">+</text>
+ <text x="560" y="494" class="code">Bus =&gt; <tspan class="arg">Board.I2C_1</tspan></text>
+ <text x="560" y="522" class="info">The entire package</text>
+ <path d="M773 500H815" class="line"/>
+ <rect x="825" y="456" width="264" height="89" rx="7" fill="#006f60"/>
+ <text x="957" y="494" class="name out">BMP</text>
+ <text x="957" y="522" class="info out">Sensor API on this bus</text>
+</g>
+</svg>

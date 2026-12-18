@@ -1,0 +1,15 @@
+# Tour packaging change: pins are set in the application manifest.
+name = "fb_generic"
+description = "GHAL generic double-buffered framebuffer"
+version = "0.1.0"
+licenses = "Apache-2.0"
+maintainers = ["Olivier Henley <olivier.henley@gmail.com>"]
+
+[[depends-on]]
+machine_types = "*"
+bitmap = "*"
+dc_generic = "*"
+
+
+[build-switches]
+"*".runtime_checks = "none"

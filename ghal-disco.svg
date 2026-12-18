@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="588" viewBox="0 0 1120 588" role="img" aria-labelledby="discotitle discodesc">
+<title id="discotitle">How the STM32F746G-DISCO assembles display and touch</title><desc id="discodesc">The board instantiates FB_Interface with display controller and SDRAM operations. I2C3 feeds the FT5336 driver which supplies Touch_Interface. The game uses both.</desc>
+<defs>
+<marker id="discoa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#087466" d="M0 0L10 5 0 10Z"/></marker>
+<marker id="discob" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#925b08" d="M0 0L10 5 0 10Z"/></marker>
+<marker id="discog" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path fill="#465e68" d="M0 0L10 5 0 10Z"/></marker>
+</defs>
+<rect x="1" y="1" width="1118" height="586" rx="9" fill="#f9fbfa" stroke="#becdc9" stroke-width="1.4"/>
+<rect x="18" y="16" width="1084" height="426" rx="9" fill="#eaf3f0" stroke="#abc7bf" stroke-width="1.4"/>
+<text x="40" y="49" fill="#006c60" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">BOARD  /  stm32f746g_disco  /  instances.ads</text>
+<text x="42" y="85" fill="#855609" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">DISPLAY</text>
+<text x="733" y="85" fill="#855609" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">INPUT</text>
+<rect x="40" y="101" width="298" height="81" rx="9" fill="#fff7e7" stroke="#cbab70" stroke-width="1.4"/>
+<text x="189.0" y="133" fill="#855609" text-anchor="middle" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">DC_1</text>
+<text x="189.0" y="163" fill="#855609" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">STM32F746 LTDC</text>
+<rect x="360" y="101" width="305" height="81" rx="9" fill="#fff7e7" stroke="#cbab70" stroke-width="1.4"/>
+<text x="512.5" y="133" fill="#855609" text-anchor="middle" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">SDRAM_1</text>
+<text x="512.5" y="163" fill="#855609" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">IS42S32400F on FMC</text>
+<rect x="732" y="101" width="347" height="81" rx="9" fill="#fff7e7" stroke="#cbab70" stroke-width="1.4"/>
+<text x="905.5" y="133" fill="#855609" text-anchor="middle" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">I2C_3</text>
+<text x="905.5" y="163" fill="#855609" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">I2C3 on PH7 / PH8</text>
+<path d="M189 182V272" stroke="#925b08" stroke-width="2.5" fill="none" marker-end="url(#discob)"/>
+<path d="M513 182V272" stroke="#925b08" stroke-width="2.5" fill="none" marker-end="url(#discob)"/>
+<text x="200" y="214" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Layer setup</text>
+<text x="200" y="238" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">and reload</text>
+<text x="524" y="214" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Reserve</text>
+<rect x="40" y="273" width="625" height="143" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
+<text x="64" y="310" fill="#006458" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">package FB_1 is new FB_Interface</text>
+<text x="64" y="343" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">DC_Reload      =&gt; DC_1.Reload</text>
+<text x="64" y="371" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Driver_Reserve =&gt; SDRAM_1.Reserve</text>
+<text x="64" y="399" fill="#193946" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Driver_Fill    =&gt; SDRAM_Dev.Fill</text>
+<path d="M905 182V229" stroke="#925b08" stroke-width="2.5" fill="none" marker-end="url(#discob)"/>
+<text x="919" y="211" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Write, Write_Read</text>
+<rect x="732" y="230" width="347" height="73" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
+<text x="905" y="258" fill="#006458" text-anchor="middle" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">FT5336_1</text>
+<text x="905" y="285" fill="#006458" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">I²C address 0x38</text>
+<path d="M905 303V348" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#discoa)"/>
+<text x="919" y="331" fill="#435b62" text-anchor="start" font-family="Arial, sans-serif" font-size="17" letter-spacing="0" font-weight="400" xml:space="preserve">Contact operations</text>
+<rect x="732" y="349" width="347" height="67" rx="9" fill="white" stroke="#becdc9" stroke-width="1.4"/>
+<text x="905" y="390" fill="#006458" text-anchor="middle" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">Touch_1</text>
+<path d="M351 416V470" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#discoa)"/>
+<path d="M905 416V470" stroke="#087466" stroke-width="2.5" fill="none" marker-end="url(#discoa)"/>
+<rect x="18" y="471" width="1084" height="100" rx="9" fill="#143a3d" stroke="#143a3d" stroke-width="1.4"/>
+<text x="41" y="504" fill="#9ce5d4" text-anchor="start" font-family="Arial, sans-serif" font-size="16" letter-spacing="1.2" font-weight="700" xml:space="preserve">APPLICATION  /  ghal_examples  /  demo_2048</text>
+<text x="41" y="544" fill="white" text-anchor="start" font-family="monospace" font-size="21" letter-spacing="0" font-weight="700" xml:space="preserve">Board.FB_1.Get_Hidden_Buffer</text>
+<text x="714" y="544" fill="white" text-anchor="start" font-family="monospace" font-size="19" letter-spacing="0" font-weight="400" xml:space="preserve">Board.Touch_1.Get_Touch_Point</text>
+</svg>
