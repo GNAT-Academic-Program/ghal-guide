@@ -773,7 +773,31 @@ GPIO alone does not justify it. Every GHAL interface follows the same four-packa
 | `X_Data` | Payload and per-transfer policy | Buffer iteration, dummy transmit bytes |
 | `X_Interface` | Public API and sequencing across the two | Open initializes then enables |
 
-The split is functional, not concurrent. It implies neither two tasks nor two hardware resources. Where it pays off is the framebuffer: [FB_Control.Update_Layers](https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_control.adb#L55-L83) stages the new address of every layer and requests **one** reload, so a new game frame never appears with the old status layer. That staging-then-commit policy belongs above the register driver. The per-driver breakdown, the display walkthrough and a design sketch for a DMA Ethernet driver are in [DESIGN-NOTES.md](DESIGN-NOTES.md).
+The split is functional, not concurrent. It implies neither two tasks nor two hardware resources. What it buys is a home for decisions that are not register work.
+
+The 2048 demo draws into two layers, the board and the status line, each with a visible and a hidden buffer. The F746 display controller driver offers two operations for this: point a layer at a buffer, and reload. Nothing in it knows that the two layers make one picture. [FB_Control.Update_Layers](https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_control.adb#L55-L83) does.
+
+```ada
+procedure Update_Layers is
+begin
+   for Layer in LCD_Layer loop
+      if Layers (Layer).Is_Initialized then
+         declare
+            S : Layer_State renames Layers (Layer);
+         begin
+            DC_Set_Frame_Buffer
+              (Layer, (if S.Hidden = 0 then S.Buffer_0 else S.Buffer_1));
+            S.Hidden := 1 - S.Hidden;
+         end;
+      end if;
+   end loop;
+
+   --  Single reload for all layers
+   DC_Reload (Immediate);
+end Update_Layers;
+```
+
+The loop stages a new address for every layer. The one reload after it commits them together, so the screen never shows a new board over the old score. Move the reload inside the loop and it can. That is a rule about when the picture may change, not about which bit starts the controller, so it lives in the Control package, above the register driver, and any display controller that supplies the two operations inherits it. The per-driver breakdown, the display walkthrough and a design sketch for a DMA Ethernet driver are in [DESIGN-NOTES.md](DESIGN-NOTES.md).
 
 ## Write a device driver
 

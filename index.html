@@ -1172,7 +1172,26 @@ openocd<span class="w"> </span>-f<span class="w"> </span>board/stm32f746g-disco.
 </tr>
 </tbody>
 </table></div>
-<p>The split is functional, not concurrent. It implies neither two tasks nor two hardware resources. Where it pays off is the framebuffer: <a href="https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_control.adb#L55-L83">FB_Control.Update_Layers</a> stages the new address of every layer and requests <strong>one</strong> reload, so a new game frame never appears with the old status layer. That staging-then-commit policy belongs above the register driver. The per-driver breakdown, the display walkthrough and a design sketch for a DMA Ethernet driver are in <a href="https://github.com/GNAT-Academic-Program">DESIGN-NOTES.md</a>.</p>
+<p>The split is functional, not concurrent. It implies neither two tasks nor two hardware resources. What it buys is a home for decisions that are not register work.</p>
+<p>The 2048 demo draws into two layers, the board and the status line, each with a visible and a hidden buffer. The F746 display controller driver offers two operations for this: point a layer at a buffer, and reload. Nothing in it knows that the two layers make one picture. <a href="https://github.com/GNAT-Academic-Program/fb_generic/blob/3d00db68eaa1d5dbe40ad01b08e39b7085bedbdf/src/fb_control.adb#L55-L83">FB_Control.Update_Layers</a> does.</p>
+<div class="listing"><div class="cap"><span>Ada</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="kd">procedure</span> <span class="nf">Update_Layers</span> <span class="kr">is</span>
+<span class="kr">begin</span>
+   <span class="kr">for</span> <span class="n">Layer</span> <span class="ow">in</span> <span class="n">LCD_Layer</span> <span class="kr">loop</span>
+      <span class="kr">if</span> <span class="n">Layers</span> <span class="p">(</span><span class="n">Layer</span><span class="p">).</span><span class="n">Is_Initialized</span> <span class="kr">then</span>
+         <span class="kr">declare</span>
+            <span class="n">S</span> <span class="p">:</span> <span class="n">Layer_State</span> <span class="kr">renames</span> <span class="n">Layers</span> <span class="p">(</span><span class="n">Layer</span><span class="p">);</span>
+         <span class="kr">begin</span>
+            <span class="n">DC_Set_Frame_Buffer</span>
+              <span class="p">(</span><span class="n">Layer</span><span class="p">,</span> <span class="p">(</span><span class="kr">if</span> <span class="n">S</span><span class="p">.</span><span class="n">Hidden</span> <span class="o">=</span> <span class="mi">0</span> <span class="kr">then</span> <span class="n">S</span><span class="p">.</span><span class="n">Buffer_0</span> <span class="kr">else</span> <span class="n">S</span><span class="p">.</span><span class="n">Buffer_1</span><span class="p">));</span>
+            <span class="n">S</span><span class="p">.</span><span class="n">Hidden</span> <span class="p">:=</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">S</span><span class="p">.</span><span class="n">Hidden</span><span class="p">;</span>
+         <span class="kr">end</span><span class="p">;</span>
+      <span class="kr">end</span> <span class="kr">if</span><span class="p">;</span>
+   <span class="kr">end</span> <span class="kr">loop</span><span class="p">;</span>
+
+   <span class="c1">--  Single reload for all layers</span>
+   <span class="n">DC_Reload</span> <span class="p">(</span><span class="n">Immediate</span><span class="p">);</span>
+<span class="kr">end</span> <span class="nf">Update_Layers</span><span class="p">;</span></code></pre></div>
+<p>The loop stages a new address for every layer. The one reload after it commits them together, so the screen never shows a new board over the old score. Move the reload inside the loop and it can. That is a rule about when the picture may change, not about which bit starts the controller, so it lives in the Control package, above the register driver, and any display controller that supplies the two operations inherits it. The per-driver breakdown, the display walkthrough and a design sketch for a DMA Ethernet driver are in <a href="https://github.com/GNAT-Academic-Program">DESIGN-NOTES.md</a>.</p>
 <h2 id="write-a-device-driver">Write a device driver</h2>
 <p>Keep the register map, command encoding, calibration and device state in the device driver. Express hardware dependencies as generic parameters. A formal package demands a full GHAL instance; a formal procedure accepts anything with the right profile.</p>
 <h3 id="i2c">I²C</h3>
