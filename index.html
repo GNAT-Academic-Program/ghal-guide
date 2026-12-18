@@ -550,7 +550,39 @@ Outlet 26 C
 <h3 id="build-and-flash">Build and flash</h3>
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="nb">cd</span><span class="w"> </span>../nucleo
 alr<span class="w"> </span>build</code></pre></div>
-<p>Alire resolves <code>nucleo_g431kb</code>, its STM32G431 crate, the bare-metal runtime and the ARM cross compiler. Accept the download. The build puts one image per step in <code>bin/</code>. Flash through ST-LINK with OpenOCD. This replaces the current firmware.</p>
+<p>The manifest names one crate, the board. Alire pulls in the rest of the stack behind it. Accept the download.</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Crate</th>
+<th>What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Board</td>
+<td><code>nucleo_g431kb</code></td>
+<td>Pin assignments, peripheral instances, <code>Board.Initialize</code></td>
+</tr>
+<tr>
+<td>MCU</td>
+<td><code>stm32g431</code> (repository <code>stm32g431_ghal</code>)</td>
+<td>Register definitions, clock tree, peripheral drivers</td>
+</tr>
+<tr>
+<td>Runtime</td>
+<td><code>light_tasking_stm32g4xx</code></td>
+<td>Startup code, clocks, <code>delay</code>, tasking (Jorvik profile)</td>
+</tr>
+<tr>
+<td>Compiler</td>
+<td><code>gnat_arm_elf</code></td>
+<td>GNAT cross compiler for Arm Cortex-M</td>
+</tr>
+</tbody>
+</table></div>
+<p>The build puts one image per step in <code>bin/</code>. Flash through ST-LINK with OpenOCD. This replaces the current firmware.</p>
 <div class="listing"><div class="cap"><span>Shell</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code>openocd<span class="w"> </span>-f<span class="w"> </span>board/st_nucleo_g4.cfg<span class="w"> </span>-c<span class="w"> </span><span class="s2">&quot;program bin/blink verify reset exit&quot;</span></code></pre></div>
 <p>Look for a one-second blink cycle. Repeat with <code>bin/console</code> and open the ST-LINK serial port at 115200 baud, 8N1.</p>
 <p><strong>Debug.</strong> The same ST-LINK is a debugger. Leave <code>openocd -f board/st_nucleo_g4.cfg</code> running in one terminal as a GDB server. In another, start GNAT’s GDB, which understands Ada, on the image you flashed.</p>

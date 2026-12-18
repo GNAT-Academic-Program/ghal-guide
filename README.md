@@ -462,7 +462,16 @@ cd ../nucleo
 alr build
 ```
 
-Alire resolves `nucleo_g431kb`, its STM32G431 crate, the bare-metal runtime and the ARM cross compiler. Accept the download. The build puts one image per step in `bin/`. Flash through ST-LINK with OpenOCD. This replaces the current firmware.
+The manifest names one crate, the board. Alire pulls in the rest of the stack behind it. Accept the download.
+
+| Layer | Crate | What it holds |
+| --- | --- | --- |
+| Board | `nucleo_g431kb` | Pin assignments, peripheral instances, `Board.Initialize` |
+| MCU | `stm32g431` (repository `stm32g431_ghal`) | Register definitions, clock tree, peripheral drivers |
+| Runtime | `light_tasking_stm32g4xx` | Startup code, clocks, `delay`, tasking (Jorvik profile) |
+| Compiler | `gnat_arm_elf` | GNAT cross compiler for Arm Cortex-M |
+
+The build puts one image per step in `bin/`. Flash through ST-LINK with OpenOCD. This replaces the current firmware.
 
 ```bash
 openocd -f board/st_nucleo_g4.cfg -c "program bin/blink verify reset exit"
