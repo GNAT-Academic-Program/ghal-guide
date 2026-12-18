@@ -204,6 +204,11 @@ summary:hover{background:#eaf4f0}
 <td>Attributes hang off a name with a tick.</td>
 </tr>
 <tr>
+<td><code>for T use record F at 0 range 8 .. 11; end record;</code></td>
+<td>Masks and shifts, or a bitfield struct with no guaranteed layout</td>
+<td>A representation clause. Pins each field to a byte offset and bit range; the compiler checks the layout.</td>
+</tr>
+<tr>
 <td><code>(Temp_En =&gt; 1, others =&gt; &lt;&gt;)</code></td>
 <td>Designated initializer</td>
 <td><code>others =&gt; &lt;&gt;</code> means "defaults for the rest".</td>
@@ -901,6 +906,49 @@ alr<span class="w"> </span><span class="nb">exec</span><span class="w"> </span>-
    <span class="nv">RCC_Reset</span>  <span class="p">=&gt;</span> Clock_Tree.Reset_I2C2<span class="p">,</span>
    <span class="nv">RCC_Select_HSI16</span> <span class="p">=&gt;</span> Clock_Tree.Select_I2C2_HSI16<span class="p">);</span></code></pre></div>
 <p><strong>Where <code>I2C2_Periph</code> comes from.</strong> Every STM32 ships with an <strong>SVD</strong> file, a System View Description: the vendor’s XML listing of every peripheral, its registers, their bit fields and their addresses. The <code>stm32g431</code> crate contains Ada generated from that file by a tool, <a href="https://github.com/AdaCore/svd2ada">svd2ada</a>. Those are the register bindings in the MCU box of the diagram above. Where C has <code>stm32g431xx.h</code> and <code>I2C2-&gt;CR1 |= I2C_CR1_PE</code>, Ada has a volatile record type laid out bit for bit like the register block and one object, <code>I2C2_Periph</code>, overlaid at the controller’s base address. <code>I2C2_Periph.CR1.PE := 1</code> is the same read-modify-write, with no cast and no shift constant. <code>'Access</code> yields an <strong>access value</strong>, Ada’s typed pointer: it is <code>&amp;I2C2_Periph</code> in C, except that the compiler checks it points at a register block of the right type and the formal <code>Periph</code> can accept nothing else. So the instance works on that block and no other.</p>
+<p>Here is what svd2ada produced for the I²C control register, abridged from <a href="https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/svd/stm32g431kbxx/stm32g431xx-i2c.ads">stm32g431xx-i2c.ads</a>.</p>
+<div class="listing"><div class="cap"><span>Ada</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="kd">type</span> <span class="kt">CR1_Register</span> <span class="kr">is</span> <span class="kr">record</span>
+   <span class="n">PE</span>     <span class="p">:</span> <span class="n">CR1_PE_Field</span>  <span class="p">:=</span> <span class="mh">16#0#</span><span class="p">;</span>   <span class="c1">--  Peripheral enable</span>
+   <span class="n">TXIE</span>   <span class="p">:</span> <span class="n">CR1_TXIE_Field</span> <span class="p">:=</span> <span class="mh">16#0#</span><span class="p">;</span>  <span class="c1">--  TX interrupt enable</span>
+   <span class="c1">--  ...</span>
+   <span class="n">DNF</span>    <span class="p">:</span> <span class="n">CR1_DNF_Field</span> <span class="p">:=</span> <span class="mh">16#0#</span><span class="p">;</span>   <span class="c1">--  Digital noise filter</span>
+   <span class="n">ANFOFF</span> <span class="p">:</span> <span class="n">CR1_ANFOFF_Field</span> <span class="p">:=</span> <span class="mh">16#0#</span><span class="p">;</span>
+   <span class="c1">--  ...</span>
+<span class="kr">end record</span>
+  <span class="kr">with</span> <span class="n">Volatile_Full_Access</span><span class="p">,</span> <span class="n">Object_Size</span> <span class="p">=&gt;</span> <span class="mi">32</span><span class="p">,</span>
+       <span class="n">Bit_Order</span> <span class="p">=&gt;</span> <span class="n">System</span><span class="p">.</span><span class="n">Low_Order_First</span><span class="p">;</span>
+
+<span class="kr">for</span> <span class="n">CR1_Register</span> <span class="kn">use</span> <span class="n">record</span>
+   <span class="n">PE</span>     <span class="kr">at</span> <span class="mi">0</span> <span class="kr">range</span> <span class="mi">0</span> <span class="p">..</span> <span class="mi">0</span><span class="p">;</span>
+   <span class="n">TXIE</span>   <span class="kr">at</span> <span class="mi">0</span> <span class="kr">range</span> <span class="mi">1</span> <span class="p">..</span> <span class="mi">1</span><span class="p">;</span>
+   <span class="c1">--  ...</span>
+   <span class="n">DNF</span>    <span class="kr">at</span> <span class="mi">0</span> <span class="kr">range</span> <span class="mi">8</span> <span class="p">..</span> <span class="mi">11</span><span class="p">;</span>
+   <span class="n">ANFOFF</span> <span class="kr">at</span> <span class="mi">0</span> <span class="kr">range</span> <span class="mi">12</span> <span class="p">..</span> <span class="mi">12</span><span class="p">;</span>
+   <span class="c1">--  ...</span>
+<span class="kr">end</span> <span class="kr">record</span><span class="p">;</span>
+
+<span class="kd">type</span> <span class="kt">I2C_Peripheral</span> <span class="kr">is</span> <span class="kr">record</span>
+   <span class="n">CR1</span>     <span class="p">:</span> <span class="kr">aliased</span> <span class="n">CR1_Register</span><span class="p">;</span>
+   <span class="n">CR2</span>     <span class="p">:</span> <span class="kr">aliased</span> <span class="n">CR2_Register</span><span class="p">;</span>
+   <span class="c1">--  ...</span>
+   <span class="n">TIMINGR</span> <span class="p">:</span> <span class="kr">aliased</span> <span class="n">TIMINGR_Register</span><span class="p">;</span>
+   <span class="c1">--  ...</span>
+<span class="kr">end record</span>
+  <span class="kr">with</span> <span class="n">Volatile</span><span class="p">;</span>
+
+<span class="kr">for</span> <span class="n">I2C_Peripheral</span> <span class="kn">use</span> <span class="n">record</span>
+   <span class="n">CR1</span>     <span class="kr">at</span> <span class="mh">16#0#</span>  <span class="kr">range</span> <span class="mi">0</span> <span class="p">..</span> <span class="mi">31</span><span class="p">;</span>
+   <span class="n">CR2</span>     <span class="kr">at</span> <span class="mh">16#4#</span>  <span class="kr">range</span> <span class="mi">0</span> <span class="p">..</span> <span class="mi">31</span><span class="p">;</span>
+   <span class="c1">--  ...</span>
+   <span class="n">TIMINGR</span> <span class="kr">at</span> <span class="mh">16#10#</span> <span class="kr">range</span> <span class="mi">0</span> <span class="p">..</span> <span class="mi">31</span><span class="p">;</span>
+   <span class="c1">--  ...</span>
+<span class="kr">end</span> <span class="kr">record</span><span class="p">;</span>
+
+<span class="no">I2C2_Base</span> <span class="p">:</span> <span class="kr">constant</span> <span class="n">System</span><span class="p">.</span><span class="kt">Address</span> <span class="p">:=</span> <span class="n">System</span><span class="p">&#39;</span><span class="na">To_Address</span> <span class="p">(</span><span class="mh">16#40005800#</span><span class="p">);</span>
+
+<span class="n">I2C2_Periph</span> <span class="p">:</span> <span class="kr">aliased</span> <span class="n">I2C_Peripheral</span>
+  <span class="kn">with</span> <span class="n">Import</span><span class="p">,</span> <span class="kt">Address</span> <span class="p">=&gt;</span> <span class="n">I2C2_Base</span><span class="p">;</span></code></pre></div>
+<p><strong>Representation clauses.</strong> Each type comes in two parts. The <code>type ... is record</code> declares the fields and their types: <code>CR1_DNF_Field</code> is a 4-bit modular integer, so <code>DNF</code> cannot hold 16. The <code>for ... use record</code> that follows is a <strong>representation clause</strong>. It pins every field to a byte offset and a bit range, <code>DNF at 0 range 8 .. 11</code>, the way the reference manual draws the register. The compiler checks the layout: fields that overlap, or a field that does not fit its range, are compile errors. <code>Object_Size =&gt; 32</code> fixes the record at one word, <code>Bit_Order</code> says which end bit 0 is, and <code>Volatile_Full_Access</code> makes every touch of a field a whole 32-bit read or write of the register, so <code>Periph.CR1.PE := 1</code> is one read-modify-write of CR1 and never a byte store. The same clause form places each register at its offset inside <code>I2C_Peripheral</code>, and <code>Import, Address =&gt; I2C2_Base</code> lays that record over the controller at <code>16#40005800#</code> without allocating anything. The datasheet table has become a type, and the compiler enforces it.</p>
 <h3 id="2-instantiate-the-portable-interface">2. Instantiate the portable interface</h3>
 <p>The <a href="https://github.com/GNAT-Academic-Program/i2c_generic/blob/df81e668483e554ffe42d1386befdb53ac09966b/src/i2c_interface.ads">I²C interface</a> takes ten procedures. Six cover control and probing. Four are enough to implement <code>Write</code>, <code>Read</code> and <code>Write_Read</code> on any controller.</p>
 <div class="listing"><div class="cap"><span>Ada</span><button class="copy" aria-label="Copy code">copy</button></div><pre><code><span class="kd">package</span> <span class="nc">I2C_1</span> <span class="kr">is new</span> <span class="nc">I2C_Interface</span>

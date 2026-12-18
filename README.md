@@ -36,6 +36,7 @@ The tour explains each construct when it first appears. This is the cheat sheet.
 | `Storage_Array`, `Storage_Element` | `uint8_t[]`, `uint8_t` | Raw bytes. Arrays know their own bounds. |
 | `[1 => 16#00#]` | `{0x00}` | Array literal with an explicit index. Ada 2022 uses square brackets. |
 | `X'Image`, `X'Access` | `printf("%d", x)`, `&x` | Attributes hang off a name with a tick. |
+| `for T use record F at 0 range 8 .. 11; end record;` | Masks and shifts, or a bitfield struct with no guaranteed layout | A representation clause. Pins each field to a byte offset and bit range; the compiler checks the layout. |
 | `(Temp_En => 1, others => <>)` | Designated initializer | `others => <>` means "defaults for the rest". |
 | `type Sensor is limited private;` | Opaque struct you cannot copy | Clients cannot see inside or assign it. |
 | `delay 0.5;` | `HAL_Delay` | A language feature. The Jorvik runtime owns SysTick to serve it. |
@@ -587,6 +588,54 @@ package I2C_2_HW is new STM32G431_I2C
 ```
 
 **Where `I2C2_Periph` comes from.** Every STM32 ships with an **SVD** file, a System View Description: the vendor’s XML listing of every peripheral, its registers, their bit fields and their addresses. The `stm32g431` crate contains Ada generated from that file by a tool, [svd2ada](https://github.com/AdaCore/svd2ada). Those are the register bindings in the MCU box of the diagram above. Where C has `stm32g431xx.h` and `I2C2->CR1 |= I2C_CR1_PE`, Ada has a volatile record type laid out bit for bit like the register block and one object, `I2C2_Periph`, overlaid at the controller’s base address. `I2C2_Periph.CR1.PE := 1` is the same read-modify-write, with no cast and no shift constant. `'Access` yields an **access value**, Ada’s typed pointer: it is `&I2C2_Periph` in C, except that the compiler checks it points at a register block of the right type and the formal `Periph` can accept nothing else. So the instance works on that block and no other.
+
+Here is what svd2ada produced for the I²C control register, abridged from [stm32g431xx-i2c.ads](https://github.com/GNAT-Academic-Program/stm32g431_ghal/blob/10f288f0c429c4dca72784cb63b4aeae454db691/src/svd/stm32g431kbxx/stm32g431xx-i2c.ads).
+
+```ada
+type CR1_Register is record
+   PE     : CR1_PE_Field  := 16#0#;   --  Peripheral enable
+   TXIE   : CR1_TXIE_Field := 16#0#;  --  TX interrupt enable
+   --  ...
+   DNF    : CR1_DNF_Field := 16#0#;   --  Digital noise filter
+   ANFOFF : CR1_ANFOFF_Field := 16#0#;
+   --  ...
+end record
+  with Volatile_Full_Access, Object_Size => 32,
+       Bit_Order => System.Low_Order_First;
+
+for CR1_Register use record
+   PE     at 0 range 0 .. 0;
+   TXIE   at 0 range 1 .. 1;
+   --  ...
+   DNF    at 0 range 8 .. 11;
+   ANFOFF at 0 range 12 .. 12;
+   --  ...
+end record;
+
+type I2C_Peripheral is record
+   CR1     : aliased CR1_Register;
+   CR2     : aliased CR2_Register;
+   --  ...
+   TIMINGR : aliased TIMINGR_Register;
+   --  ...
+end record
+  with Volatile;
+
+for I2C_Peripheral use record
+   CR1     at 16#0#  range 0 .. 31;
+   CR2     at 16#4#  range 0 .. 31;
+   --  ...
+   TIMINGR at 16#10# range 0 .. 31;
+   --  ...
+end record;
+
+I2C2_Base : constant System.Address := System'To_Address (16#40005800#);
+
+I2C2_Periph : aliased I2C_Peripheral
+  with Import, Address => I2C2_Base;
+```
+
+**Representation clauses.** Each type comes in two parts. The `type ... is record` declares the fields and their types: `CR1_DNF_Field` is a 4-bit modular integer, so `DNF` cannot hold 16. The `for ... use record` that follows is a **representation clause**. It pins every field to a byte offset and a bit range, `DNF at 0 range 8 .. 11`, the way the reference manual draws the register. The compiler checks the layout: fields that overlap, or a field that does not fit its range, are compile errors. `Object_Size => 32` fixes the record at one word, `Bit_Order` says which end bit 0 is, and `Volatile_Full_Access` makes every touch of a field a whole 32-bit read or write of the register, so `Periph.CR1.PE := 1` is one read-modify-write of CR1 and never a byte store. The same clause form places each register at its offset inside `I2C_Peripheral`, and `Import, Address => I2C2_Base` lays that record over the controller at `16#40005800#` without allocating anything. The datasheet table has become a type, and the compiler enforces it.
 
 ### 2. Instantiate the portable interface
 
