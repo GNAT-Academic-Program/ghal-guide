@@ -447,7 +447,11 @@ That ends the tour on the PC. With a board, the next section flashes the same pr
 
 ## Run on the Nucleo
 
-Use the same six source files from [ghal-tour.zip](ghal-tour.zip). The first two steps need only the board and its USB cable.
+**What you need.** The [Nucleo-G431KB](https://www.st.com/en/evaluation-tools/nucleo-g431kb.html) is a development board from STMicroelectronics, sold by ST, Mouser, DigiKey and Farnell for about ten dollars. It is the size of an Arduino Nano. The chip on it, an STM32G431KB, is a 32-bit Arm Cortex-M4 microcontroller with 128 KB of flash and 32 KB of RAM. If your reference point is a Raspberry Pi, this is a different kind of machine: no operating system, no Linux, no shell. Your program is the only thing running. It starts at reset and keeps the whole chip to itself.
+
+The board includes an ST-LINK, a debugger and programmer, on the same PCB. One USB cable powers the board, flashes it and carries a serial port back to your PC. Nothing else is required for the first two steps. For the rest you need a BMP390 breakout, about ten dollars from Adafruit or similar, and a few jumper wires. To flash you need [probe-rs](https://probe.rs/), a free tool installed with one command from its site. On Linux, follow its udev rules note once so the ST-LINK is accessible without root.
+
+Use the same six source files from [ghal-tour.zip](ghal-tour.zip).
 
 > **Status.** The six firmware images were built and linked while writing this guide, but not flashed, and no bus timing was measured. The expected behavior below follows from the sources. If what you see differs, [report it](https://github.com/GNAT-Academic-Program).
 
